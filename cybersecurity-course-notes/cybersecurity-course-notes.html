@@ -1,0 +1,1590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cybersecurity: Course Notes</title>
+<style>:root{--bg:#fff;--fg:#1c1f26;--muted:#5b6472;--card:#f6f8fa;--border:#dde2e8;--accent:#2563eb;--code-bg:#0f172a;--code-fg:#e2e8f0;--tip:#e8f5e9;--tip-b:#43a047;--warn:#fff4e5;--warn-b:#fb8c00;--recap:#eef2ff;--recap-b:#6366f1}
+[data-theme=dark]{--bg:#0d1117;--fg:#e6edf3;--muted:#9aa4b2;--card:#161b22;--border:#30363d;--accent:#58a6ff;--code-bg:#010409;--code-fg:#e6edf3;--tip:#12261a;--tip-b:#3fb950;--warn:#2a1f0d;--warn-b:#d29922;--recap:#171a33;--recap-b:#818cf8}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+header.top{position:sticky;top:0;z-index:20;display:flex;gap:.5rem;align-items:center;padding:.6rem 1rem;background:var(--card);border-bottom:1px solid var(--border)}
+header.top h1{font-size:1rem;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button,input{font:inherit}
+button.btn{background:var(--bg);color:var(--fg);border:1px solid var(--border);border-radius:8px;padding:.3rem .65rem;cursor:pointer}
+#search{width:100%;padding:.45rem .6rem;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--fg);margin-bottom:.5rem}
+.layout{display:flex;max-width:1300px;margin:0 auto}
+nav#toc{width:300px;flex:none;position:sticky;top:52px;align-self:flex-start;max-height:calc(100vh - 52px);overflow:auto;padding:1rem;border-right:1px solid var(--border);font-size:.9rem}
+nav#toc a{display:block;padding:.25rem .4rem;color:var(--fg);text-decoration:none;border-radius:6px}
+nav#toc a:hover{background:var(--card);color:var(--accent)}
+nav#toc .tp>a.ph{font-weight:700;margin-top:.3rem}
+nav#toc .tp .tl{display:none;padding-left:.7rem}
+nav#toc .tp.open .tl{display:block}
+nav#toc .tp>a.ph::after{content:" ▾";color:var(--muted)}
+main{flex:1;min-width:0;padding:1rem 1.25rem 4rem}
+#menuBtn{display:none}
+@media(max-width:860px){
+ #menuBtn{display:inline-block}
+ nav#toc{position:fixed;top:52px;left:0;bottom:0;width:85%;max-width:330px;background:var(--bg);transform:translateX(-100%);transition:transform .2s;z-index:30;max-height:none}
+ nav#toc.open{transform:none;box-shadow:4px 0 20px rgba(0,0,0,.3)}
+ main{padding:.75rem .75rem 4rem}
+}
+details.lec{border:1px solid var(--border);border-radius:12px;margin:1rem 0;background:var(--bg)}
+details.lec>summary{cursor:pointer;padding:.8rem 1rem;font-weight:700;font-size:1.1rem;list-style:none;display:flex;gap:.6rem;align-items:center}
+details.lec>summary::-webkit-details-marker{display:none}
+details.lec>summary::before{content:"▸";color:var(--accent);transition:transform .15s}
+details.lec[open]>summary::before{transform:rotate(90deg)}
+details.lec>summary .min{margin-left:auto;font-weight:400;font-size:.8rem;color:var(--muted);white-space:nowrap}
+.body{padding:0 1rem 1rem}
+h2.part{font-size:1.5rem;margin:2rem 0 .5rem;border-bottom:2px solid var(--accent);padding-bottom:.3rem}
+h3{margin:1.4rem 0 .4rem;font-size:1.05rem}
+p,li{overflow-wrap:anywhere}
+pre{background:var(--code-bg);color:var(--code-fg);padding:.9rem 1rem;border-radius:10px;overflow:auto;font:.85rem/1.5 ui-monospace,Consolas,Menlo,monospace;position:relative;-webkit-overflow-scrolling:touch}
+code{font-family:ui-monospace,Consolas,Menlo,monospace;font-size:.9em;background:var(--card);padding:.1em .35em;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+.copy{position:absolute;top:6px;right:6px;font-size:.7rem;padding:.15rem .45rem;opacity:.7}
+.box{border-left:4px solid;border-radius:8px;padding:.6rem .9rem;margin:1rem 0}
+.tip{background:var(--tip);border-color:var(--tip-b)}
+.warn{background:var(--warn);border-color:var(--warn-b)}
+.recap{background:var(--recap);border-color:var(--recap-b)}
+.box strong.t{display:block;margin-bottom:.2rem}
+.box ul{margin:.2rem 0;padding-left:1.2rem}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;margin:1rem 0}
+th,td{border:1px solid var(--border);padding:.4rem .7rem;text-align:left}
+th{background:var(--card)}
+.hide{display:none!important}
+section.partsec{scroll-margin-top:70px}
+@media print{header.top,nav#toc,.copy{display:none!important}details.lec>*{display:block!important}.layout{display:block}}
+</style>
+<script>(function () {
+  var root = document.documentElement;
+  var saved = localStorage.getItem("theme");
+  if (saved) root.setAttribute("data-theme", saved);
+  else if (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) root.setAttribute("data-theme", "dark");
+
+  document.addEventListener("DOMContentLoaded", function () {
+    var hdr = document.createElement("header");
+    hdr.className = "top";
+    hdr.innerHTML = '<button class="btn" id="menuBtn" aria-label="Menu">☰</button><h1></h1><button class="btn" id="expandBtn">Expand all</button><button class="btn" id="themeBtn" aria-label="Toggle theme">◐</button>';
+    hdr.querySelector("h1").textContent = document.title;
+    document.body.prepend(hdr);
+
+    var toc = document.getElementById("toc");
+    var secs = Array.prototype.slice.call(document.querySelectorAll("section.partsec"));
+    var lecs = Array.prototype.slice.call(document.querySelectorAll("details.lec"));
+    var html = '<input id="search" type="search" placeholder="Search all notes…">';
+    secs.forEach(function (s) {
+      var title = s.querySelector("h2.part").textContent;
+      html += '<div class="tp" data-sec="' + s.id + '"><a class="ph" href="#' + s.id + '">' + title + '</a><div class="tl">';
+      s.querySelectorAll("details.lec").forEach(function (d) {
+        var label = d.querySelector("summary").childNodes[0].textContent.trim();
+        html += '<a href="#' + d.id + '" data-id="' + d.id + '">' + label + "</a>";
+      });
+      html += "</div></div>";
+    });
+    toc.innerHTML = html;
+
+    toc.addEventListener("click", function (e) {
+      var a = e.target.closest("a");
+      if (!a) return;
+      if (a.classList.contains("ph")) a.parentNode.classList.toggle("open");
+      var h = a.getAttribute("href");
+      var t = h && h.charAt(0) === "#" ? document.querySelector(h) : null;
+      if (t && t.tagName === "DETAILS") t.open = true;
+      if (window.innerWidth <= 860 && !a.classList.contains("ph")) toc.classList.remove("open");
+    });
+
+    function filter(q) {
+      q = q.toLowerCase().trim();
+      lecs.forEach(function (d) {
+        var hit = !q || d.textContent.toLowerCase().indexOf(q) > -1;
+        d.classList.toggle("hide", !hit);
+        if (q && hit) d.open = true;
+        var l = toc.querySelector('a[data-id="' + d.id + '"]');
+        if (l) l.classList.toggle("hide", !hit);
+      });
+      secs.forEach(function (s) {
+        var any = s.querySelector("details.lec:not(.hide)");
+        s.classList.toggle("hide", !any);
+        var tp = toc.querySelector('.tp[data-sec="' + s.id + '"]');
+        tp.classList.toggle("hide", !any);
+        if (q) tp.classList.add("open");
+      });
+    }
+    document.getElementById("search").addEventListener("input", function (e) { filter(e.target.value); });
+
+    var expanded = false;
+    document.getElementById("expandBtn").onclick = function () {
+      expanded = !expanded;
+      lecs.forEach(function (d) { d.open = expanded; });
+      this.textContent = expanded ? "Collapse all" : "Expand all";
+    };
+    document.getElementById("menuBtn").onclick = function () { toc.classList.toggle("open"); };
+    document.getElementById("themeBtn").onclick = function () {
+      var n = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", n);
+      localStorage.setItem("theme", n);
+    };
+
+    document.querySelectorAll("pre").forEach(function (pre) {
+      var b = document.createElement("button");
+      b.className = "btn copy"; b.textContent = "Copy";
+      b.onclick = function () {
+        var c = pre.querySelector("code");
+        var txt = c ? c.innerText : pre.innerText;
+        var done = function () { b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy"; }, 1200); };
+        if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(done, function () { b.textContent = "Select+copy"; });
+        else {
+          var ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select();
+          try { document.execCommand("copy"); done(); } catch (e) { b.textContent = "Select+copy"; }
+          document.body.removeChild(ta);
+        }
+      };
+      pre.appendChild(b);
+    });
+
+    function openHash() {
+      if (!location.hash) return;
+      var t = document.querySelector(location.hash);
+      if (t && t.tagName === "DETAILS") t.open = true;
+    }
+    window.addEventListener("hashchange", openHash);
+    openHash();
+  });
+})();
+</script>
+</head>
+<body>
+<div class="layout">
+<nav id="toc"></nav>
+<main>
+<div class="box warn"><strong class="t">About these notes</strong>Written from the lecture titles and general knowledge, not the video transcripts. Lab and quiz entries are summaries and revision points, not the course answers. Use scanning and attack techniques only on systems you own or are authorised to test.</div>
+<section class="partsec" id="part-1">
+<h2 class="part">Part 1: Security Foundations</h2>
+
+<details class="lec" id="l1"><summary>1. Welcome to the Course<span class="min">4 min</span></summary><div class="body">
+<p>Course introduction. The course moves from fundamentals (CIA triad, IAM, cryptography) to networking, attacks, web security, malware, incident response and network forensics, then to access control, governance, risk and compliance (GRC), generative AI in security and career paths.</p>
+<ul><li>Labs use virtual machines (VirtualBox). Only practise on machines you own or in the provided lab.</li><li>Learn the concepts first, tools second. Tools change, principles do not.</li></ul>
+</div></details>
+
+<details class="lec" id="l2"><summary>2. Course Companion Study Guide and Udemy Review System<span class="min">2 min</span></summary><div class="body">
+<p>Administrative lecture: download the companion study guide and use Udemy's review system to rate the course. No technical content.</p>
+</div></details>
+
+<details class="lec" id="l3"><summary>3. The CIA Triad<span class="min">7 min</span></summary><div class="body">
+<p>The CIA triad is the core model for information security goals.</p>
+<table><tr><th>Goal</th><th>Meaning</th><th>Controls</th><th>Attack on it</th></tr>
+<tr><td><strong>Confidentiality</strong></td><td>Only authorised parties can read data</td><td>Encryption, access control, MFA, classification</td><td>Data breach, eavesdropping, shoulder surfing</td></tr>
+<tr><td><strong>Integrity</strong></td><td>Data is accurate and not altered without authorisation</td><td>Hashing, digital signatures, checksums, version control, input validation</td><td>Tampering, SQL injection, man-in-the-middle edits</td></tr>
+<tr><td><strong>Availability</strong></td><td>Systems and data are usable when needed</td><td>Redundancy, backups, load balancing, DoS protection, patching</td><td>DoS/DDoS, ransomware, hardware failure</td></tr></table>
+<h3>Examples</h3>
+<ul><li>Online banking: confidentiality (balance hidden), integrity (transfer amount not changed), availability (site up).</li><li>Hospital: patient record must stay private, be correct, and be reachable in an emergency.</li></ul>
+<h3>Related terms</h3>
+<ul><li><strong>Authentication:</strong> proving who you are. <strong>Authorisation:</strong> what you may do. <strong>Accountability:</strong> actions traceable to a person (logging). <strong>Non-repudiation:</strong> cannot deny an action (digital signatures).</li><li>The goals can conflict: more confidentiality controls often reduce availability. Security is a balance based on risk.</li></ul>
+<div class="box recap"><strong class="t">Recap</strong><ul><li>C = secret, I = unaltered, A = reachable.</li><li>For any scenario, ask which of the three is being threatened.</li></ul></div>
+</div></details>
+
+<details class="lec" id="l4"><summary>4. Practice Activity: The CIA Triad<span class="min">5 min</span></summary><div class="body">
+<p>Exercise: classify incidents by which property they violate.</p>
+<table><tr><th>Incident</th><th>Property</th></tr>
+<tr><td>Customer database leaked online</td><td>Confidentiality</td></tr>
+<tr><td>Attacker changes a payroll amount</td><td>Integrity</td></tr>
+<tr><td>Website down from a DDoS</td><td>Availability</td></tr>
+<tr><td>Ransomware encrypts files</td><td>Availability (and often confidentiality if data is stolen)</td></tr>
+<tr><td>Laptop stolen with unencrypted disk</td><td>Confidentiality</td></tr>
+<tr><td>Log files edited to hide activity</td><td>Integrity</td></tr></table>
+<p>Method: identify the asset, then ask "what changed: who can see it, what it says, or whether it works?". One incident may affect more than one property.</p>
+</div></details>
+
+<details class="lec" id="l5"><summary>5. Identity and Access Management I<span class="min">17 min</span></summary><div class="body">
+<p><strong>IAM</strong> ensures the right people have the right access to the right resources at the right time.</p>
+<h3>Core concepts</h3>
+<ul><li><strong>Identification:</strong> claiming an identity (username).</li><li><strong>Authentication (AuthN):</strong> proving it.</li><li><strong>Authorisation (AuthZ):</strong> deciding permissions after authentication.</li><li><strong>Accounting/Auditing:</strong> recording what was done. Together: <strong>AAA</strong>.</li></ul>
+<h3>Authentication factors</h3>
+<table><tr><th>Factor</th><th>Examples</th></tr>
+<tr><td>Something you know</td><td>Password, PIN, security answer</td></tr>
+<tr><td>Something you have</td><td>Phone, hardware token (YubiKey), smart card, OTP app</td></tr>
+<tr><td>Something you are</td><td>Fingerprint, face, iris (biometrics)</td></tr>
+<tr><td>Somewhere you are / something you do</td><td>Location, typing pattern (context signals)</td></tr></table>
+<p><strong>MFA</strong> combines two or more <em>different</em> factors. Two passwords are not MFA.</p>
+<h3>Principles</h3>
+<ul><li><strong>Least privilege:</strong> only the access needed for the job.</li><li><strong>Separation of duties:</strong> no single person controls a whole critical process.</li><li><strong>Need to know.</strong></li></ul>
+<h3>Identity lifecycle</h3>
+<p>Joiner (provision accounts), Mover (change access when role changes), Leaver (deprovision promptly). Orphaned accounts and permission creep are common weaknesses. Use periodic access reviews.</p>
+<h3>Password storage basics</h3>
+<p>Never store plaintext passwords. Store a salted, slow hash (bcrypt, scrypt, Argon2). See the hashing lecture.</p>
+</div></details>
+
+<details class="lec" id="l6"><summary>6. Identity and Access Management II<span class="min">5 min</span></summary><div class="body">
+<h3>Single Sign-On (SSO)</h3>
+<p>Log in once, access many applications. Fewer passwords to manage, central control, but the identity provider becomes a high-value target.</p>
+<h3>Privileged Access Management (PAM)</h3>
+<p>Extra controls for admin accounts: vaulting credentials, just-in-time access, session recording, separate admin accounts.</p>
+<h3>Other practices</h3>
+<ul><li>Strong password policy: length over complexity, check against breached-password lists, no forced frequent rotation without cause.</li><li>Account lockout or rate limiting against guessing.</li><li>Biometrics: measured by false accept rate (FAR) and false reject rate (FRR); the crossover is the equal error rate (EER).</li><li>Centralised directories: Active Directory, LDAP.</li></ul>
+</div></details>
+
+<details class="lec" id="l7"><summary>7. Identity Federation<span class="min">8 min</span></summary><div class="body">
+<p><strong>Federation</strong> lets one organisation trust identities issued by another. The user authenticates at their <strong>Identity Provider (IdP)</strong>, and the application (<strong>Service Provider / Relying Party</strong>) accepts the result.</p>
+<table><tr><th>Protocol</th><th>Purpose</th><th>Token</th></tr>
+<tr><td><strong>SAML 2.0</strong></td><td>Enterprise web SSO (authentication)</td><td>XML assertion</td></tr>
+<tr><td><strong>OAuth 2.0</strong></td><td>Delegated <em>authorisation</em> (let an app act on your behalf without your password)</td><td>Access token</td></tr>
+<tr><td><strong>OpenID Connect (OIDC)</strong></td><td>Authentication layer on top of OAuth 2.0</td><td>ID token (JWT)</td></tr>
+<tr><td>Kerberos</td><td>Ticket-based SSO inside a domain</td><td>Tickets</td></tr></table>
+<pre><code>User -> App: "log me in"
+App  -> IdP: redirect with request
+User -> IdP: authenticates (+MFA)
+IdP  -> App: signed assertion / token
+App  -> User: access granted</code></pre>
+<p>Example: "Sign in with Google" is OIDC. Tokens are signed, so the app can verify them without ever seeing the password. Risks: token theft, misconfigured redirect URIs, weak validation of signatures and expiry.</p>
+</div></details>
+
+<details class="lec" id="l8"><summary>8. Security Governance: Policies, Standards and Procedures<span class="min">8 min</span></summary><div class="body">
+<table><tr><th>Document</th><th>Nature</th><th>Example</th></tr>
+<tr><td><strong>Policy</strong></td><td>High-level management intent, mandatory, the "what and why"</td><td>"All sensitive data must be encrypted."</td></tr>
+<tr><td><strong>Standard</strong></td><td>Specific mandatory requirements</td><td>"Use AES-256 and TLS 1.2 or higher."</td></tr>
+<tr><td><strong>Procedure</strong></td><td>Step-by-step instructions</td><td>"How to enable disk encryption on a laptop."</td></tr>
+<tr><td><strong>Guideline</strong></td><td>Recommendations, optional</td><td>"Prefer a password manager."</td></tr>
+<tr><td><strong>Baseline</strong></td><td>Minimum configuration</td><td>CIS hardened OS image</td></tr></table>
+<p>Hierarchy: Policy, then Standards, then Procedures, with Guidelines alongside. Governance means leadership directs and oversees security so it supports business goals. Frameworks: ISO/IEC 27001, NIST CSF, COBIT.</p>
+</div></details>
+
+<details class="lec" id="l9"><summary>9. Security Governance: GDPR, HIPAA, PCI-DSS and Intellectual Property<span class="min">11 min</span></summary><div class="body">
+<table><tr><th>Law/standard</th><th>Protects</th><th>Key points</th></tr>
+<tr><td><strong>GDPR</strong> (EU)</td><td>Personal data of EU residents</td><td>Lawful basis and consent, data subject rights (access, erasure, portability), breach notification within 72 hours, privacy by design, fines up to 4% of global turnover or 20M euro</td></tr>
+<tr><td><strong>HIPAA</strong> (US)</td><td>Protected health information (PHI)</td><td>Privacy Rule, Security Rule (administrative, physical, technical safeguards), breach notification</td></tr>
+<tr><td><strong>PCI-DSS</strong></td><td>Payment card data</td><td>Industry standard (contractual, not a law): network segmentation, encryption of card data, no storing CVV after authorisation, regular scans and testing, access control, logging</td></tr>
+<tr><td><strong>SOX</strong></td><td>Financial reporting integrity</td><td>Controls over financial systems</td></tr></table>
+<h3>Intellectual property</h3>
+<ul><li><strong>Copyright:</strong> creative works (code, text).</li><li><strong>Patent:</strong> inventions, time-limited exclusive right.</li><li><strong>Trademark:</strong> brand names and logos.</li><li><strong>Trade secret:</strong> confidential business information protected by secrecy (NDAs, access control).</li></ul>
+<p>Compliance is the minimum, not proof of security.</p>
+</div></details>
+
+<details class="lec" id="l10"><summary>10. Cryptography<span class="min">16 min</span></summary><div class="body">
+<p>Cryptography protects confidentiality, integrity, authentication and non-repudiation.</p>
+<h3>Symmetric encryption</h3>
+<p>One shared secret key encrypts and decrypts. Fast, good for bulk data. Problem: how to share the key safely.</p>
+<ul><li><strong>AES</strong> (128/192/256-bit) is the standard. Avoid DES and 3DES, RC4.</li><li><strong>Block cipher modes:</strong> ECB is insecure (reveals patterns). Use authenticated modes such as <strong>GCM</strong>.</li></ul>
+<h3>Asymmetric encryption</h3>
+<p>A key pair: <strong>public key</strong> (shared) and <strong>private key</strong> (secret). Slower. Solves key distribution.</p>
+<ul><li>Encrypt with the recipient's public key, only their private key decrypts (confidentiality).</li><li>Sign with your private key, anyone verifies with your public key (authenticity).</li><li>Algorithms: RSA (2048+ bits), ECC (ECDSA, Ed25519), Diffie-Hellman for key exchange.</li></ul>
+<table><tr><th></th><th>Symmetric</th><th>Asymmetric</th></tr>
+<tr><td>Keys</td><td>One shared</td><td>Public + private pair</td></tr><tr><td>Speed</td><td>Fast</td><td>Slow</td></tr>
+<tr><td>Use</td><td>Bulk data</td><td>Key exchange, signatures</td></tr></table>
+<h3>Hybrid in practice (TLS)</h3>
+<p>Use asymmetric crypto to agree on a session key, then symmetric crypto for the data.</p>
+<h3>Encoding is not encryption</h3>
+<p>Base64 is reversible by anyone. Obfuscation is not security.</p>
+<h3>Try it</h3>
+<pre><code># OpenSSL: symmetric encryption of a file
+openssl enc -aes-256-cbc -pbkdf2 -salt -in secret.txt -out secret.enc
+openssl enc -d -aes-256-cbc -pbkdf2 -in secret.enc -out secret.out
+
+# generate an RSA key pair
+openssl genrsa -out private.pem 2048
+openssl rsa -in private.pem -pubout -out public.pem</code></pre>
+<div class="box warn"><strong class="t">Rule</strong>Never invent your own cryptography. Use well-reviewed libraries and keep keys out of source code.</div>
+</div></details>
+
+<details class="lec" id="l11"><summary>11. Practice Activity: Cryptography<span class="min">1 min</span></summary><div class="body">
+<p>Short exercise. Typical questions and answers:</p>
+<ul><li>Bulk file encryption: <strong>symmetric (AES)</strong>.</li><li>Sending a key to a stranger safely: <strong>asymmetric</strong> (or Diffie-Hellman).</li><li>Proving a document came from you: <strong>digital signature</strong>.</li><li>Checking a file was not changed: <strong>hash</strong>.</li></ul>
+</div></details>
+
+<details class="lec" id="l12"><summary>12. Hashing and Digital Signatures<span class="min">6 min</span></summary><div class="body">
+<h3>Hash function</h3>
+<p>Turns any input into a fixed-size digest.</p>
+<ul><li><strong>Deterministic:</strong> same input gives same output.</li><li><strong>One-way:</strong> cannot recover input from the hash.</li><li><strong>Avalanche effect:</strong> a tiny change gives a completely different hash.</li><li><strong>Collision resistant:</strong> hard to find two inputs with the same hash.</li></ul>
+<table><tr><th>Algorithm</th><th>Status</th></tr>
+<tr><td>MD5, SHA-1</td><td>Broken for security (collisions). Fine only for non-security checksums.</td></tr>
+<tr><td>SHA-256, SHA-3</td><td>Recommended</td></tr>
+<tr><td>bcrypt, scrypt, Argon2, PBKDF2</td><td>For passwords: slow and salted</td></tr></table>
+<p><strong>Salt:</strong> random value added before hashing so identical passwords give different hashes and rainbow tables fail.</p>
+<h3>Digital signature</h3>
+<pre><code>Sender:   digest = hash(message);  signature = encrypt(digest, PRIVATE key)
+Receiver: hash(message) == decrypt(signature, sender PUBLIC key)  ?  valid</code></pre>
+<p>Provides integrity, authentication and non-repudiation. Certificates (X.509) issued by a Certificate Authority bind a public key to an identity.</p>
+<p><strong>HMAC</strong> = hash with a shared secret, gives integrity and authentication (no non-repudiation).</p>
+</div></details>
+
+<details class="lec" id="l13"><summary>13. Lab: Hashing<span class="min">3 min</span></summary><div class="body">
+<p>Compute hashes and observe the avalanche effect and file integrity checks.</p>
+<pre><code># Linux / macOS
+echo -n "hello" | sha256sum
+echo -n "hellp" | sha256sum        # one letter changed, totally different
+md5sum file.iso
+shasum -a 256 file.iso            # macOS
+
+# Windows PowerShell
+Get-FileHash .\file.iso -Algorithm SHA256
+"hello" | Out-File t.txt -NoNewline; Get-FileHash t.txt</code></pre>
+<pre><code>import hashlib
+print(hashlib.sha256(b"hello").hexdigest())
+# password hashing (use a library in real systems)
+import os
+salt = os.urandom(16)
+key = hashlib.pbkdf2_hmac("sha256", b"password", salt, 600_000)</code></pre>
+<p>Integrity check: compare the downloaded file's hash with the publisher's published hash. Match means unchanged.</p>
+</div></details>
+
+<details class="lec" id="l14"><summary>14. Practice Activity: Hashing<span class="min">1 min</span></summary><div class="body">
+<ul><li>Same input gives the same hash, always.</li><li>Hashes cannot be "decrypted"; attackers guess inputs and compare (dictionary, rainbow tables, brute force).</li><li>Salt plus a slow algorithm defeats mass cracking.</li></ul>
+</div></details>
+
+<details class="lec" id="q1"><summary>Quiz 1: Foundations<span class="min">quiz</span></summary><div class="body">
+<p>Revision points for this quiz:</p>
+<ul>
+<li>CIA: which property does a given attack hit?</li>
+<li>MFA needs different factor types. Know the three factor categories.</li>
+<li>SAML = enterprise SSO. OAuth 2.0 = authorisation. OIDC = authentication on OAuth.</li>
+<li>Policy (why) &gt; Standard (what exactly) &gt; Procedure (how). Guidelines are optional.</li>
+<li>GDPR: 72-hour breach notice. PCI-DSS: card data. HIPAA: health data.</li>
+<li>Symmetric = fast, one key. Asymmetric = key pair. TLS uses both.</li>
+<li>Hashes are one-way. MD5 and SHA-1 are weak. Signing uses the private key, verifying uses the public key.</li></ul>
+</div></details>
+
+</section>
+<section class="partsec" id="part-2">
+<h2 class="part">Part 2: Network Fundamentals and Network Security</h2>
+
+<details class="lec" id="l15"><summary>15. Introduction: OSI and TCP/IP<span class="min">11 min</span></summary><div class="body">
+<table><tr><th>#</th><th>OSI layer</th><th>Data unit</th><th>Examples</th><th>TCP/IP layer</th></tr>
+<tr><td>7</td><td>Application</td><td>Data</td><td>HTTP, DNS, SMTP, FTP</td><td rowspan="3">Application</td></tr>
+<tr><td>6</td><td>Presentation</td><td>Data</td><td>TLS, encoding, compression</td></tr>
+<tr><td>5</td><td>Session</td><td>Data</td><td>Session setup, RPC</td></tr>
+<tr><td>4</td><td>Transport</td><td>Segment / datagram</td><td>TCP, UDP</td><td>Transport</td></tr>
+<tr><td>3</td><td>Network</td><td>Packet</td><td>IP, ICMP, routers</td><td>Internet</td></tr>
+<tr><td>2</td><td>Data link</td><td>Frame</td><td>Ethernet, MAC, switches, ARP</td><td rowspan="2">Network access (link)</td></tr>
+<tr><td>1</td><td>Physical</td><td>Bits</td><td>Cables, Wi-Fi radio</td></tr></table>
+<p>Mnemonic (top to bottom): <em>All People Seem To Need Data Processing</em>.</p>
+<h3>Encapsulation</h3>
+<p>Each layer adds its own header when sending (data, then segment, packet, frame, bits), and removes it when receiving.</p>
+<p>Why it matters for security: attacks and defences map to layers (phishing at 7, port scans at 4, IP spoofing at 3, ARP spoofing at 2, wiretapping at 1). Firewalls, IDS and WAFs each operate at specific layers.</p>
+</div></details>
+
+<details class="lec" id="l16"><summary>16. Application and Transport Layers<span class="min">17 min</span></summary><div class="body">
+<h3>Common application protocols</h3>
+<table><tr><th>Protocol</th><th>Port</th><th>Secure version</th></tr>
+<tr><td>HTTP</td><td>80/TCP</td><td>HTTPS 443</td></tr><tr><td>FTP</td><td>21 (control)</td><td>SFTP (22, over SSH), FTPS</td></tr>
+<tr><td>Telnet</td><td>23</td><td>SSH 22</td></tr><tr><td>SMTP</td><td>25 (587 submission)</td><td>SMTPS 465 / STARTTLS</td></tr>
+<tr><td>POP3 / IMAP</td><td>110 / 143</td><td>995 / 993</td></tr><tr><td>DNS</td><td>53 UDP/TCP</td><td>DoT 853, DoH 443</td></tr>
+<tr><td>DHCP</td><td>67/68 UDP</td><td></td></tr><tr><td>SMB</td><td>445</td><td></td></tr><tr><td>RDP</td><td>3389</td><td></td></tr></table>
+<h3>TCP vs UDP</h3>
+<table><tr><th>TCP</th><th>UDP</th></tr>
+<tr><td>Connection-oriented, reliable, ordered</td><td>Connectionless, fast, no guarantee</td></tr>
+<tr><td>Web, email, file transfer</td><td>DNS, streaming, VoIP, gaming</td></tr></table>
+<h3>TCP three-way handshake</h3>
+<pre><code>Client -> Server : SYN
+Server -> Client : SYN, ACK
+Client -> Server : ACK        (connection established)
+Close: FIN / ACK exchanges, or RST to abort</code></pre>
+<p>Security links: SYN flood (half-open connections) is a DoS attack. Port scans probe which ports reply with SYN/ACK (open) or RST (closed). Ports: 0-1023 well-known, 1024-49151 registered, 49152+ ephemeral.</p>
+<h3>HTTP basics</h3>
+<pre><code>GET /login HTTP/1.1
+Host: example.com
+Cookie: session=abc123
+
+HTTP/1.1 200 OK
+Set-Cookie: session=abc123; Secure; HttpOnly; SameSite=Lax</code></pre>
+<p>Status classes: 2xx success, 3xx redirect, 4xx client error, 5xx server error.</p>
+</div></details>
+
+<details class="lec" id="l17"><summary>17. Lab: Email Forensic Investigation (SMTP)<span class="min">13 min</span></summary><div class="body">
+<p>Goal: analyse an email's headers to find where it really came from.</p>
+<h3>How to read headers</h3>
+<ul><li>Open "View original / Show source" in your mail client.</li><li>Read <code>Received:</code> lines <strong>from bottom to top</strong>. The bottom one is the earliest hop. Each server adds one on top.</li><li>Compare <code>From</code>, <code>Reply-To</code>, <code>Return-Path</code>, <code>Message-ID</code> domains. Mismatches are suspicious.</li><li>Check authentication results: <strong>SPF</strong> (is the sending IP allowed for the domain), <strong>DKIM</strong> (cryptographic signature on the message), <strong>DMARC</strong> (policy combining both with alignment).</li></ul>
+<pre><code>Authentication-Results: mx.example.com;
+  spf=fail smtp.mailfrom=bank-secure.com
+  dkim=none
+  dmarc=fail header.from=bank.com</code></pre>
+<h3>Indicators</h3>
+<ul><li>Failed SPF/DKIM/DMARC, look-alike domains (<code>paypa1.com</code>), originating IP in an unexpected country, display name differs from address, urgent language, mismatched link targets.</li></ul>
+<pre><code>nslookup -type=TXT example.com       # view SPF record
+whois 203.0.113.5                    # who owns the sending IP</code></pre>
+<p>SMTP itself has no sender verification, which is why spoofing is easy without SPF/DKIM/DMARC.</p>
+</div></details>
+
+<details class="lec" id="l18"><summary>18. Practice Activity: Email Forensic Investigation<span class="min">1 min</span></summary><div class="body">
+<p>Apply the header checklist to a sample message and report: true origin IP, authentication results, signs of spoofing, and your verdict (phishing or legitimate).</p>
+</div></details>
+
+<details class="lec" id="l19"><summary>19. DNS (Domain Name System)<span class="min">6 min</span></summary><div class="body">
+<p>DNS translates names to IP addresses.</p>
+<pre><code>Browser -> Recursive resolver (ISP / 8.8.8.8)
+  -> Root server       "ask .com"
+  -> TLD server (.com) "ask example.com's nameserver"
+  -> Authoritative NS  "A record: 93.184.216.34"
+Answer is cached for the record's TTL</code></pre>
+<table><tr><th>Record</th><th>Meaning</th></tr>
+<tr><td>A / AAAA</td><td>Name to IPv4 / IPv6</td></tr><tr><td>CNAME</td><td>Alias to another name</td></tr>
+<tr><td>MX</td><td>Mail servers</td></tr><tr><td>NS</td><td>Nameservers</td></tr>
+<tr><td>TXT</td><td>Text, used for SPF, DKIM, verification</td></tr><tr><td>PTR</td><td>Reverse lookup (IP to name)</td></tr></table>
+<pre><code>nslookup example.com
+dig example.com A +short
+dig example.com MX
+dig -x 8.8.8.8</code></pre>
+<p>Classic DNS is unauthenticated and unencrypted. Defences: DNSSEC (signed records), DoH/DoT (encrypted queries). Attacks are covered in Part 3.</p>
+</div></details>
+
+<details class="lec" id="l20"><summary>20. The Network Layer<span class="min">21 min</span></summary><div class="body">
+<p>The network layer addresses and routes packets between networks using <strong>IP</strong>.</p>
+<h3>IPv4 addressing</h3>
+<ul><li>32 bits, written as four octets: <code>192.168.1.10</code>.</li><li><strong>Subnet mask / CIDR</strong> separates network and host parts: <code>192.168.1.0/24</code> = mask <code>255.255.255.0</code> = 254 usable hosts. Usable hosts = 2<sup>(32-prefix)</sup> - 2.</li><li><strong>Private ranges (RFC 1918):</strong> <code>10.0.0.0/8</code>, <code>172.16.0.0/12</code>, <code>192.168.0.0/16</code>. Not routable on the internet.</li><li><code>127.0.0.1</code> is loopback. <code>169.254.x.x</code> is link-local (DHCP failed).</li><li><strong>IPv6:</strong> 128 bits, hex groups, e.g. <code>2001:db8::1</code>.</li></ul>
+<h3>Key devices and tools</h3>
+<ul><li><strong>Router:</strong> forwards packets between networks using routing tables.</li><li><strong>ICMP:</strong> diagnostics and errors (<code>ping</code>, <code>traceroute</code>).</li><li><strong>TTL:</strong> hop limit that stops routing loops.</li></ul>
+<pre><code>ipconfig /all          # Windows        ip addr / ifconfig  # Linux, macOS
+ping 8.8.8.8
+tracert example.com    # Windows        traceroute example.com
+route print / ip route</code></pre>
+<h3>Subnetting example</h3>
+<pre><code>192.168.10.0/26 -> 64 addresses (62 usable)
+Network 192.168.10.0, first host .1, last host .62, broadcast .63</code></pre>
+<h3>Security issues</h3>
+<ul><li><strong>IP spoofing</strong> (fake source address), ICMP flood, ping of death, smurf attack, route poisoning.</li><li>Defences: ingress/egress filtering, disabling directed broadcasts, rate-limiting ICMP, network segmentation (VLANs/subnets).</li></ul>
+</div></details>
+
+<details class="lec" id="l21"><summary>21. The Link Layer<span class="min">5 min</span></summary><div class="body">
+<ul><li><strong>MAC address:</strong> 48-bit hardware address (<code>00:1A:2B:3C:4D:5E</code>) used on the local network.</li><li><strong>Switch:</strong> forwards frames by MAC address using a CAM table. <strong>Hub:</strong> repeats to all ports (obsolete).</li><li><strong>ARP:</strong> maps IP to MAC on the LAN. It has no authentication.</li></ul>
+<pre><code>arp -a                 # view ARP cache</code></pre>
+<h3>Link-layer attacks and defences</h3>
+<table><tr><th>Attack</th><th>Defence</th></tr>
+<tr><td>ARP spoofing / poisoning (man-in-the-middle)</td><td>Dynamic ARP inspection, static entries for critical hosts, encryption</td></tr>
+<tr><td>MAC flooding (overflow CAM table)</td><td>Port security</td></tr>
+<tr><td>MAC spoofing</td><td>Port security, 802.1X</td></tr>
+<tr><td>VLAN hopping</td><td>Disable unused trunks, change native VLAN</td></tr></table>
+</div></details>
+
+<details class="lec" id="l22"><summary>22. Security Protocols: SSL/TLS, IPSec, VPNs, SSH<span class="min">13 min</span></summary><div class="body">
+<h3>SSL/TLS</h3>
+<p>Encrypts traffic between client and server (HTTPS). SSL and TLS 1.0/1.1 are deprecated. Use <strong>TLS 1.2 or 1.3</strong>.</p>
+<pre><code>1. ClientHello: supported versions and ciphers
+2. ServerHello + certificate (public key, signed by a CA)
+3. Client verifies certificate chain, name, expiry
+4. Key exchange (ECDHE) produces a shared session key
+5. Both switch to symmetric encryption (AES-GCM)</code></pre>
+<p>Provides confidentiality, integrity and server authentication. ECDHE gives <em>forward secrecy</em> (past sessions stay safe if the private key leaks later).</p>
+<h3>IPSec</h3>
+<p>Network-layer encryption. <strong>AH</strong> (integrity/authentication), <strong>ESP</strong> (encryption plus integrity). Modes: <strong>transport</strong> (host to host) and <strong>tunnel</strong> (gateway to gateway, whole packet wrapped). Key exchange via IKE.</p>
+<h3>VPN</h3>
+<p>Encrypted tunnel over an untrusted network. <strong>Site-to-site</strong> (office to office) and <strong>remote access</strong> (user to office). Types: IPSec, SSL VPN, WireGuard, OpenVPN. Split tunnelling sends only some traffic through the VPN.</p>
+<h3>SSH</h3>
+<p>Secure remote shell and file transfer on port 22.</p>
+<pre><code>ssh user@host
+ssh-keygen -t ed25519
+ssh-copy-id user@host
+scp file user@host:/path</code></pre>
+<p>Use key-based auth, disable root login and password login, keep the host key fingerprint in mind to detect MITM.</p>
+</div></details>
+
+<details class="lec" id="l23"><summary>23. Lab Setup: macOS (Apple Silicon) with VirtualBox<span class="min">7 min</span></summary><div class="body">
+<ul><li>Use the VirtualBox build for Apple Silicon (ARM) and ARM-compatible VM images provided by the course.</li><li>Import the supplied appliance (<code>File, Import Appliance</code>), allocate RAM and CPUs, and set networking to a <strong>host-only</strong> or <strong>internal</strong> network so lab machines stay isolated from your real network.</li><li>Start the VM and verify connectivity with <code>ip addr</code> and <code>ping</code>.</li><li>Take a <strong>snapshot</strong> before experiments so you can revert.</li></ul>
+<div class="box warn"><strong class="t">Safety</strong>Keep vulnerable lab VMs off bridged networking. Never expose them to the internet.</div>
+</div></details>
+
+<details class="lec" id="l24"><summary>24. Lab Setup: Windows with VirtualBox<span class="min">7 min</span></summary><div class="body">
+<ul><li>Install VirtualBox and enable CPU virtualisation (VT-x / AMD-V) in BIOS. If Hyper-V or WSL2 conflicts, VirtualBox may run slowly; check Windows Features.</li><li>Import the course appliance (<code>.ova</code>), assign at least 2 GB RAM, and use host-only or NAT network.</li><li>Install Guest Additions for better screen and clipboard support.</li><li>Snapshot a clean state.</li></ul>
+</div></details>
+
+<details class="lec" id="l25"><summary>25. NMAP Port Scanning and Demo<span class="min">12 min</span></summary><div class="body">
+<p>Nmap discovers hosts, open ports, services and operating systems.</p>
+<div class="box warn"><strong class="t">Authorisation</strong>Scan only systems you own or have written permission to test. Unauthorised scanning can be illegal.</div>
+<pre><code>nmap 192.168.56.101                  # top 1000 ports
+nmap -p 22,80,443 TARGET             # specific ports
+nmap -p- TARGET                      # all 65535 ports
+nmap -sn 192.168.56.0/24             # host discovery only (ping sweep)
+nmap -sS TARGET                      # SYN "half-open" scan (needs root)
+nmap -sT TARGET                      # full TCP connect scan
+nmap -sU TARGET                      # UDP scan (slow)
+nmap -sV TARGET                      # detect service versions
+nmap -O TARGET                       # OS detection
+nmap -A TARGET                       # aggressive: -sV -O scripts traceroute
+nmap --script vuln TARGET            # NSE vulnerability scripts
+nmap -T4 -oN result.txt TARGET       # timing and save output</code></pre>
+<h3>Port states</h3>
+<table><tr><th>State</th><th>Meaning</th></tr>
+<tr><td>open</td><td>A service is listening</td></tr><tr><td>closed</td><td>Reachable, nothing listening</td></tr>
+<tr><td>filtered</td><td>Firewall dropping probes, state unknown</td></tr></table>
+<p>Defenders use Nmap to audit their own exposure. Reduce risk by closing unused ports, patching services and hiding version banners.</p>
+</div></details>
+
+<details class="lec" id="l26"><summary>26. Lab: NMAP Port Scanning<span class="min">3 min</span></summary><div class="body">
+<p>Tasks typically include: find live hosts on the lab network, list open ports on the target VM, identify service versions, and detect the OS.</p>
+<pre><code>nmap -sn 192.168.56.0/24
+nmap -sV -p- 192.168.56.101</code></pre>
+</div></details>
+
+<details class="lec" id="l27"><summary>27. Lab Solution: NMAP Port Scanning<span class="min">4 min</span></summary><div class="body">
+<p>Method used to solve it:</p>
+<ol><li>Discover the target with a ping sweep.</li><li>Scan all ports and run <code>-sV</code> to get service names and versions.</li><li>Record each open port, service and version, then look up known weaknesses for outdated versions.</li><li>Use <code>-O</code> for the OS guess and save results with <code>-oN</code>.</li></ol>
+<p>Your exact answers depend on the lab VM.</p>
+</div></details>
+
+<details class="lec" id="l28"><summary>28. NAT: Network Address Translation<span class="min">7 min</span></summary><div class="body">
+<p>NAT lets many private-IP devices share one public IP.</p>
+<pre><code>Inside host 192.168.1.10:51000 -> router (public 203.0.113.5) -> internet
+Router rewrites source to 203.0.113.5:40001 and remembers the mapping
+Reply to 203.0.113.5:40001 -> translated back to 192.168.1.10:51000</code></pre>
+<table><tr><th>Type</th><th>Description</th></tr>
+<tr><td>Static NAT</td><td>One private IP to one public IP (hosting a server)</td></tr>
+<tr><td>Dynamic NAT</td><td>Pool of public IPs</td></tr>
+<tr><td><strong>PAT</strong> (NAT overload)</td><td>Many private IPs share one public IP using different ports</td></tr></table>
+<ul><li>Benefits: conserves IPv4 addresses, hides internal addressing, blocks unsolicited inbound connections by default.</li><li>NAT is <strong>not</strong> a firewall. It does not inspect traffic.</li><li>Port forwarding exposes an internal service deliberately.</li></ul>
+</div></details>
+
+<details class="lec" id="l29"><summary>29. Firewalls<span class="min">10 min</span></summary><div class="body">
+<p>A firewall allows or blocks traffic using rules.</p>
+<table><tr><th>Type</th><th>How it works</th></tr>
+<tr><td>Packet filter</td><td>Checks IP, port, protocol per packet. Stateless, fast, limited</td></tr>
+<tr><td>Stateful</td><td>Tracks connections; allows replies to allowed outbound traffic</td></tr>
+<tr><td>Proxy / application gateway</td><td>Terminates and inspects at layer 7</td></tr>
+<tr><td>NGFW</td><td>Stateful plus deep packet inspection, app awareness, IPS, user identity</td></tr>
+<tr><td>WAF</td><td>Protects web apps from SQLi, XSS</td></tr></table>
+<h3>Rules</h3>
+<pre><code># iptables example: default deny inbound, allow SSH from admin subnet, allow replies
+iptables -P INPUT DROP
+iptables -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+iptables -A INPUT -p tcp --dport 22 -s 10.0.0.0/24 -j ACCEPT
+iptables -A INPUT -p tcp --dport 443 -j ACCEPT</code></pre>
+<p>Principles: <strong>default deny</strong>, least privilege, rules evaluated top to bottom (first match wins), log denied traffic, review rules regularly.</p>
+<h3>Architecture</h3>
+<ul><li><strong>DMZ:</strong> a separate zone for public-facing servers between the internet and the internal network.</li><li><strong>Segmentation</strong> limits lateral movement.</li><li><strong>Zero trust:</strong> do not trust any network location by default.</li></ul>
+</div></details>
+
+<details class="lec" id="l30"><summary>30. Wireless Networks and Security<span class="min">11 min</span></summary><div class="body">
+<table><tr><th>Standard</th><th>Status</th></tr>
+<tr><td>WEP</td><td>Broken. Never use</td></tr><tr><td>WPA (TKIP)</td><td>Deprecated</td></tr>
+<tr><td>WPA2 (AES-CCMP)</td><td>Acceptable; vulnerable to offline guessing of weak passphrases</td></tr>
+<tr><td>WPA3 (SAE)</td><td>Best; resists offline guessing, forward secrecy</td></tr></table>
+<ul><li><strong>Personal</strong> mode: shared passphrase (PSK). <strong>Enterprise</strong> mode: 802.1X with RADIUS, per-user credentials.</li></ul>
+<h3>Wireless attacks</h3>
+<ul><li><strong>Evil twin / rogue AP:</strong> fake access point with the same SSID.</li><li><strong>Deauthentication</strong> attacks to force reconnection and capture handshakes.</li><li><strong>Handshake capture</strong> and offline password cracking.</li><li><strong>WPS PIN</strong> brute force.</li><li>Eavesdropping on open networks.</li></ul>
+<h3>Hardening</h3>
+<ul><li>WPA3 or WPA2-AES with a long passphrase, disable WPS, change default admin password, update firmware.</li><li>Separate guest network, use a VPN on public Wi-Fi, WIDS to detect rogue APs.</li><li>Hiding the SSID is not real security.</li></ul>
+</div></details>
+
+<details class="lec" id="q2"><summary>Quiz 2: Network Security<span class="min">quiz</span></summary><div class="body">
+<ul>
+<li>OSI layer order and which protocol sits at which layer; PDU names (segment, packet, frame).</li>
+<li>TCP three-way handshake: SYN, SYN/ACK, ACK. Port numbers for common services.</li>
+<li>/24 = 254 usable hosts; know private ranges.</li>
+<li>ARP works on the LAN and is unauthenticated; spoofing enables MITM.</li>
+<li>TLS 1.2/1.3 only; ECDHE gives forward secrecy. IPSec: AH vs ESP, tunnel vs transport.</li>
+<li>Nmap flags: <code>-sS</code>, <code>-sV</code>, <code>-O</code>, <code>-p-</code>, <code>-sn</code>. States: open, closed, filtered.</li>
+<li>PAT = many to one using ports. NAT is not a firewall.</li>
+<li>Stateful vs stateless firewalls; default deny; DMZ.</li>
+<li>WEP broken, WPA3 best; evil twin attack.</li></ul>
+</div></details>
+
+</section>
+<section class="partsec" id="part-3">
+<h2 class="part">Part 3: Cyber Attacks</h2>
+
+<details class="lec" id="l31"><summary>31. Password Attacks<span class="min">14 min</span></summary><div class="body">
+<table><tr><th>Attack</th><th>How it works</th><th>Defence</th></tr>
+<tr><td><strong>Brute force</strong></td><td>Try every combination</td><td>Long passwords, lockout, rate limiting</td></tr>
+<tr><td><strong>Dictionary</strong></td><td>Try common words and leaked passwords</td><td>Block common passwords, passphrases</td></tr>
+<tr><td><strong>Hybrid</strong></td><td>Dictionary plus mutations (<code>Summer2024!</code>)</td><td>Length, uniqueness</td></tr>
+<tr><td><strong>Credential stuffing</strong></td><td>Reuse leaked username/password pairs on other sites</td><td>Unique passwords, MFA, breach checks, bot detection</td></tr>
+<tr><td><strong>Password spraying</strong></td><td>One or few common passwords across many accounts (avoids lockout)</td><td>MFA, monitor failed logins across accounts</td></tr>
+<tr><td><strong>Rainbow tables</strong></td><td>Precomputed hash lookups</td><td>Salting</td></tr>
+<tr><td><strong>Keylogging, shoulder surfing, phishing</strong></td><td>Capture the password directly</td><td>MFA, awareness, endpoint protection</td></tr>
+<tr><td><strong>Offline cracking</strong></td><td>Steal a hash database, guess locally with GPUs</td><td>Slow salted hashes (Argon2, bcrypt)</td></tr></table>
+<h3>Why hashing choice matters</h3>
+<p>A fast hash (MD5, SHA-256) lets an attacker test billions of guesses per second. bcrypt/Argon2 are deliberately slow and memory-hard.</p>
+<h3>Defender checklist</h3>
+<ul><li>MFA everywhere, preferably phishing-resistant (FIDO2/passkeys).</li><li>Length 12+ characters or passphrases, use a password manager.</li><li>Throttle and monitor logins, alert on impossible travel.</li><li>Check passwords against breach lists (for example the Have I Been Pwned API).</li></ul>
+</div></details>
+
+<details class="lec" id="l32"><summary>32. DoS and DDoS<span class="min">14 min</span></summary><div class="body">
+<p><strong>DoS</strong> exhausts a service from one source. <strong>DDoS</strong> uses many sources (often a botnet of infected devices). It attacks <strong>availability</strong>.</p>
+<table><tr><th>Category</th><th>Examples</th></tr>
+<tr><td>Volumetric (saturate bandwidth)</td><td>UDP flood, ICMP flood, DNS/NTP/memcached <em>amplification</em> and reflection</td></tr>
+<tr><td>Protocol (exhaust state tables)</td><td>SYN flood, ACK flood, ping of death, Smurf</td></tr>
+<tr><td>Application layer (layer 7)</td><td>HTTP flood, Slowloris (hold connections open), expensive search or login requests</td></tr></table>
+<h3>Amplification</h3>
+<p>Attacker sends a small request with a spoofed victim IP to a server that sends a much larger reply to the victim. Example: DNS response can be 50x the query.</p>
+<h3>Defences</h3>
+<ul><li>CDN and DDoS scrubbing services (Cloudflare, AWS Shield, Akamai), anycast distribution.</li><li>Rate limiting, SYN cookies, connection timeouts, WAF rules.</li><li>Ingress filtering (BCP 38) against spoofing, disable open resolvers.</li><li>Capacity planning, autoscaling, a tested DDoS response plan, upstream ISP coordination.</li></ul>
+</div></details>
+
+<details class="lec" id="l33"><summary>33. DNS Attacks<span class="min">5 min</span></summary><div class="body">
+<ul>
+<li><strong>DNS spoofing / cache poisoning:</strong> inject false records into a resolver's cache so users go to the attacker's IP. Defence: DNSSEC, source port and ID randomisation, up-to-date resolvers.</li>
+<li><strong>DNS hijacking:</strong> change a domain's records or a router's DNS settings (registrar account compromise). Defence: registrar lock, MFA, secure router.</li>
+<li><strong>DNS tunnelling:</strong> hide data in DNS queries to exfiltrate or run command and control. Detect long, odd subdomains and high query volume.</li>
+<li><strong>DNS amplification:</strong> DDoS technique (see above).</li>
+<li><strong>Domain shadowing, typosquatting, subdomain takeover.</strong></li></ul>
+<p>Defences: DNSSEC, DoH/DoT, DNS filtering, monitoring query logs, closing open resolvers.</p>
+</div></details>
+
+<details class="lec" id="l34"><summary>34. Network Attacks<span class="min">5 min</span></summary><div class="body">
+<table><tr><th>Attack</th><th>Description</th><th>Defence</th></tr>
+<tr><td>Sniffing</td><td>Capture traffic on a network</td><td>Encryption, switched networks</td></tr>
+<tr><td>Port scanning</td><td>Discover open services</td><td>Firewall, IDS, close ports</td></tr>
+<tr><td>IP spoofing</td><td>Forged source address</td><td>Ingress/egress filtering</td></tr>
+<tr><td>ARP spoofing</td><td>Poison LAN ARP caches</td><td>Dynamic ARP inspection</td></tr>
+<tr><td>Session hijacking</td><td>Steal a session token or TCP session</td><td>TLS, secure cookies, token rotation</td></tr>
+<tr><td>Replay</td><td>Resend captured valid messages</td><td>Nonces, timestamps</td></tr>
+<tr><td>Rogue DHCP</td><td>Fake DHCP server hands out malicious gateway/DNS</td><td>DHCP snooping</td></tr>
+<tr><td>Packet injection / fragmentation</td><td>Craft or split packets to evade controls</td><td>Reassembly in IDS/NGFW</td></tr></table>
+</div></details>
+
+<details class="lec" id="l35"><summary>35. Man-in-the-Middle (MITM) Attack<span class="min">5 min</span></summary><div class="body">
+<pre><code>Victim  &lt;---&gt;  Attacker  &lt;---&gt;  Server
+        reads / alters traffic in between</code></pre>
+<h3>Ways it happens</h3>
+<ul><li>ARP spoofing on a LAN, rogue Wi-Fi access point (evil twin), DNS spoofing, rogue DHCP.</li><li>SSL stripping (downgrade HTTPS to HTTP), forged or stolen certificates, compromised proxies.</li><li>Session hijacking after interception.</li></ul>
+<h3>Defences</h3>
+<ul><li>TLS everywhere, <strong>HSTS</strong> (browser always uses HTTPS), certificate validation and pinning where suitable.</li><li>VPN on untrusted networks, never ignore browser certificate warnings.</li><li>Dynamic ARP inspection, WPA3/802.1X, DNSSEC.</li><li>Mutual authentication (mTLS) for services.</li></ul>
+</div></details>
+
+<details class="lec" id="l36"><summary>36. Social Engineering<span class="min">12 min</span></summary><div class="body">
+<p>Manipulating people instead of breaking technology. The human is often the weakest link.</p>
+<table><tr><th>Technique</th><th>Description</th></tr>
+<tr><td>Phishing</td><td>Fraudulent email asking for credentials or action</td></tr>
+<tr><td>Spear phishing</td><td>Targeted at a specific person using researched details</td></tr>
+<tr><td>Whaling</td><td>Targets executives</td></tr>
+<tr><td>Smishing / Vishing</td><td>By SMS / by phone</td></tr>
+<tr><td>Business Email Compromise</td><td>Impersonating an executive or vendor to redirect payments</td></tr>
+<tr><td>Pretexting</td><td>Inventing a believable scenario (fake IT support)</td></tr>
+<tr><td>Baiting</td><td>Infected USB drops, free downloads</td></tr>
+<tr><td>Tailgating / piggybacking</td><td>Following someone through a secure door</td></tr>
+<tr><td>Quid pro quo</td><td>Offering a service in exchange for access</td></tr>
+<tr><td>Watering hole</td><td>Compromise a site the target group visits</td></tr></table>
+<h3>Persuasion levers</h3>
+<p>Authority, urgency, fear, curiosity, reciprocity, trust. Red flags: pressure to act fast, requests to bypass process, unexpected attachments or links.</p>
+<h3>Defences</h3>
+<ul><li>Security awareness training and simulated phishing.</li><li>Verify requests through a separate channel, payment-change callback procedures.</li><li>Email filtering, SPF/DKIM/DMARC, MFA (phishing-resistant), physical access controls and badges.</li><li>A no-blame reporting culture.</li></ul>
+</div></details>
+
+<details class="lec" id="l37"><summary>37. Lab: Phishing Attack and Investigation<span class="min">10 min</span></summary><div class="body">
+<p>Investigate a phishing email or page without installing anything.</p>
+<h3>Investigation steps</h3>
+<ol>
+<li><strong>Inspect the sender:</strong> display name vs real address, domain spelling, header authentication results.</li>
+<li><strong>Hover over links</strong> without clicking. Compare visible text with the real URL. Watch for look-alike domains, extra subdomains (<code>bank.com.evil.net</code>) and URL shorteners.</li>
+<li><strong>Analyse the URL safely:</strong> use URL scanners and reputation services (for example VirusTotal, urlscan.io) rather than opening it.</li>
+<li><strong>Check the page:</strong> brand imitation, login form posting to a different domain, no valid certificate match, recently registered domain (<code>whois</code>).</li>
+<li><strong>Look at the attachment:</strong> hash it and check on VirusTotal; do not open it on a real machine.</li>
+<li><strong>Record indicators of compromise (IOCs):</strong> sender, IPs, URLs, file hashes.</li></ol>
+<h3>Response</h3>
+<p>Report to the security team, block IOCs, reset credentials if anyone entered them, search mailboxes for the same message, and share lessons with users.</p>
+</div></details>
+
+<details class="lec" id="q3"><summary>Quiz 3: Cyber Attacks<span class="min">quiz</span></summary><div class="body">
+<ul>
+<li>Credential stuffing (reused leaked passwords) vs spraying (few passwords, many accounts) vs brute force.</li>
+<li>DoS vs DDoS; volumetric vs protocol vs application layer; amplification uses spoofing plus a larger reply.</li>
+<li>DNS cache poisoning defence: DNSSEC. DNS tunnelling is a data exfiltration channel.</li>
+<li>MITM defences: TLS, HSTS, certificate validation, VPN, DAI.</li>
+<li>Spear phishing (targeted), whaling (executives), vishing (voice), smishing (SMS), tailgating (physical).</li>
+<li>Best control for most account attacks: MFA, ideally phishing-resistant.</li></ul>
+</div></details>
+
+</section>
+<section class="partsec" id="part-4">
+<h2 class="part">Part 4: Web Application Security</h2>
+<div class="box warn"><strong class="t">Ethics</strong>Test injection techniques only in the course lab VM or other systems you own. The examples show how flaws work so you can find and fix them.</div>
+
+<details class="lec" id="l38"><summary>38. Web Application Architecture<span class="min">13 min</span></summary><div class="body">
+<pre><code>Browser (client)  --HTTP(S)-->  Web server  -->  App logic  -->  Database
+HTML / JS / cookies             Nginx, Apache    PHP, Python,     MySQL, Postgres
+                                                 Node, Java</code></pre>
+<ul><li><strong>Three tiers:</strong> presentation, application, data. Each is an attack surface.</li><li><strong>HTTP is stateless.</strong> Sessions use cookies or tokens.</li><li><strong>Methods:</strong> GET (read, params in URL), POST (send data in body), PUT, DELETE.</li><li><strong>Everything from the client is untrusted:</strong> forms, URL parameters, headers, cookies, hidden fields, JavaScript checks.</li></ul>
+<h3>Cookie security flags</h3>
+<pre><code>Set-Cookie: session=abc; Secure; HttpOnly; SameSite=Strict; Path=/</code></pre>
+<p><code>Secure</code>: HTTPS only. <code>HttpOnly</code>: not readable by JavaScript (limits XSS theft). <code>SameSite</code>: limits cross-site sending (CSRF).</p>
+<h3>OWASP Top 10 (themes)</h3>
+<p>Broken access control, cryptographic failures, injection (SQLi, XSS), insecure design, security misconfiguration, vulnerable and outdated components, authentication failures, integrity failures, logging and monitoring failures, SSRF. Check owasp.org for the current list.</p>
+<h3>Security headers</h3>
+<ul><li><code>Content-Security-Policy</code>, <code>Strict-Transport-Security</code>, <code>X-Content-Type-Options: nosniff</code>, <code>X-Frame-Options</code> / <code>frame-ancestors</code>.</li></ul>
+</div></details>
+
+<details class="lec" id="l39"><summary>39. SQL Injection<span class="min">11 min</span></summary><div class="body">
+<p>SQL injection happens when user input is concatenated into a SQL query, so the input is interpreted as SQL code.</p>
+<h3>Vulnerable code</h3>
+<pre><code># Python (vulnerable)
+query = "SELECT * FROM users WHERE name = '" + name + "' AND pass = '" + pw + "'"
+
+-- Input for name:  admin' --
+-- Resulting query:
+SELECT * FROM users WHERE name = 'admin' --' AND pass = ''
+-- "--" starts a comment, so the password check is dropped</code></pre>
+<pre><code>-- Classic always-true condition
+' OR '1'='1</code></pre>
+<h3>Types</h3>
+<table><tr><th>Type</th><th>Idea</th></tr>
+<tr><td>In-band (error-based, UNION-based)</td><td>Results or errors appear in the page. UNION appends another query's data to the result</td></tr>
+<tr><td>Blind</td><td>No visible output; infer data from behaviour (next lectures)</td></tr>
+<tr><td>Out-of-band</td><td>Data sent over a different channel (DNS/HTTP)</td></tr></table>
+<h3>Impact</h3>
+<p>Authentication bypass, data theft, data modification or deletion, and sometimes command execution on the database host. Violates confidentiality, integrity and availability.</p>
+<h3>Typical testing approach (in a lab)</h3>
+<ol><li>Find input that reaches a query (login, search, id parameter).</li><li>Add a single quote <code>'</code> and look for errors or changed behaviour.</li><li>Confirm with boolean conditions (<code>AND 1=1</code> vs <code>AND 1=2</code>).</li><li>Determine the number of columns (<code>ORDER BY n</code>, <code>UNION SELECT NULL,...</code>).</li><li>Extract data permitted by the lab scope.</li></ol>
+</div></details>
+
+<details class="lec" id="l40"><summary>40. Lab: SQL Injection (vm64)<span class="min">11 min</span></summary><div class="body">
+<p>Hands-on practice on the supplied vulnerable VM.</p>
+<ul><li>Start the VM, find its IP, open the vulnerable web app in the browser.</li><li>Try the login form and URL parameters with a single quote and always-true conditions.</li><li>Use UNION queries to read from other tables (for example the users table) when columns match.</li><li>Tools: browser developer tools and Burp Suite for viewing and editing requests. Automated tool: <code>sqlmap</code> (lab use only).</li></ul>
+<pre><code># Only against the lab VM
+sqlmap -u "http://LAB-IP/page.php?id=1" --dbs</code></pre>
+<p>Note the exact input that worked, and the fix for each vulnerable page (parameterised query).</p>
+</div></details>
+
+<details class="lec" id="l41"><summary>41. Blind SQL Injection<span class="min">8 min</span></summary><div class="body">
+<p>The app does not show query results or errors. The attacker asks yes/no questions and observes the response.</p>
+<table><tr><th>Kind</th><th>Signal</th></tr>
+<tr><td><strong>Boolean-based</strong></td><td>Page content differs when a condition is true or false</td></tr>
+<tr><td><strong>Time-based</strong></td><td>Response is delayed when the condition is true (<code>SLEEP(5)</code>, <code>WAITFOR DELAY</code>, <code>pg_sleep</code>)</td></tr></table>
+<pre><code>-- boolean
+?id=1 AND SUBSTRING((SELECT password FROM users LIMIT 1),1,1)='a'
+-- time-based (MySQL)
+?id=1 AND IF(SUBSTRING(database(),1,1)='a', SLEEP(5), 0)</code></pre>
+<p>Data is recovered one character at a time, so it is slow and noisy: large numbers of similar requests appear in logs, which defenders can detect. Automated tools speed it up.</p>
+</div></details>
+
+<details class="lec" id="l42"><summary>42. Lab: Blind SQL Injection (vm64)<span class="min">7 min</span></summary><div class="body">
+<ul><li>Identify a parameter where behaviour changes between a true and false condition.</li><li>Measure response differences; for time-based, compare timing with and without the delay.</li><li>Extract a short value (database name length, first letters) to confirm the technique.</li><li>Record request count and time, to appreciate why the attack is noisy.</li></ul>
+</div></details>
+
+<details class="lec" id="l43"><summary>43. Mitigating SQL Injection Attacks<span class="min">9 min</span></summary><div class="body">
+<h3>1. Parameterised queries (prepared statements)</h3>
+<p>The query structure is sent separately from the data, so input can never become code.</p>
+<pre><code># Python (sqlite3 / DB-API)
+cur.execute("SELECT * FROM users WHERE name = ? AND pass_hash = ?", (name, pw_hash))
+
+# Python (psycopg2)
+cur.execute("SELECT * FROM users WHERE name = %s", (name,))
+
+// Node (mysql2)
+conn.execute("SELECT * FROM users WHERE name = ?", [name]);
+
+// Java
+PreparedStatement ps = c.prepareStatement("SELECT * FROM users WHERE name = ?");
+ps.setString(1, name);</code></pre>
+<h3>2. Other layers</h3>
+<ul><li><strong>ORMs</strong> (use their parameter binding; avoid raw string SQL).</li><li><strong>Input validation:</strong> allow-lists for type, length, format. Not a replacement for parameters.</li><li><strong>Stored procedures</strong> built without dynamic SQL.</li><li><strong>Least privilege:</strong> the app's DB account should not be able to drop tables or read unrelated data.</li><li><strong>Hide errors:</strong> generic messages to users, details in server logs.</li><li><strong>WAF</strong> as an extra layer, regular code review, SAST/DAST scanning, patching.</li><li>Do not store plaintext passwords (hash them) so a leak is less damaging.</li></ul>
+<div class="box recap"><strong class="t">Remember</strong>Parameterised queries are the primary fix. Escaping strings by hand is error-prone.</div>
+</div></details>
+
+<details class="lec" id="l44"><summary>44. XSS: Cross-Site Scripting<span class="min">8 min</span></summary><div class="body">
+<p>XSS lets an attacker run JavaScript in another user's browser, in the context of the vulnerable site. The page includes untrusted input without proper encoding.</p>
+<table><tr><th>Type</th><th>Description</th></tr>
+<tr><td><strong>Reflected</strong></td><td>Payload in a URL or form is echoed in the response. Victim must click a crafted link</td></tr>
+<tr><td><strong>Stored (persistent)</strong></td><td>Payload saved on the server (comment, profile) and served to every visitor. Most dangerous</td></tr>
+<tr><td><strong>DOM-based</strong></td><td>Client-side JavaScript writes untrusted data into the page (<code>innerHTML</code>, <code>document.write</code>)</td></tr></table>
+<pre><code>&lt;!-- vulnerable server output --&gt;
+Hello, &lt;?php echo $_GET['name']; ?&gt;
+
+&lt;!-- crafted input in a test environment --&gt;
+?name=&lt;script&gt;alert(document.domain)&lt;/script&gt;</code></pre>
+<h3>Impact</h3>
+<p>Session cookie theft (if not HttpOnly), account actions on behalf of the user, fake login forms, keylogging, redirects.</p>
+<h3>Defences</h3>
+<ul><li><strong>Output encoding</strong> by context (HTML, attribute, JavaScript, URL). Use framework auto-escaping.</li><li>Avoid <code>innerHTML</code>; use <code>textContent</code>. Sanitise needed HTML with a trusted library (for example DOMPurify).</li><li><strong>Content-Security-Policy</strong> to restrict script sources.</li><li><code>HttpOnly</code> cookies, input validation, <code>X-Content-Type-Options</code>.</li></ul>
+<pre><code>// unsafe
+el.innerHTML = userInput;
+// safe
+el.textContent = userInput;</code></pre>
+<p>Difference from CSRF: XSS runs attacker code inside the site; CSRF tricks a logged-in browser into sending a request (defence: anti-CSRF tokens, SameSite cookies).</p>
+</div></details>
+
+<details class="lec" id="l45"><summary>45. Vulnerability Management<span class="min">12 min</span></summary><div class="body">
+<p>A continuous process to find, prioritise and fix weaknesses.</p>
+<pre><code>1. Discover assets -> 2. Scan -> 3. Prioritise -> 4. Remediate -> 5. Verify -> 6. Report (repeat)</code></pre>
+<ul><li><strong>Asset inventory</strong> first: you cannot protect what you do not know.</li><li><strong>Scanners:</strong> Nessus, OpenVAS, Qualys, Nexpose; web scanners (OWASP ZAP, Burp). Authenticated scans see more than unauthenticated ones.</li><li><strong>Identifiers:</strong> <strong>CVE</strong> (a specific known vulnerability), <strong>CWE</strong> (type of weakness), <strong>CVSS</strong> score 0 to 10 (None, Low 0.1-3.9, Medium 4-6.9, High 7-8.9, Critical 9-10).</li><li><strong>Prioritise by risk</strong>, not score alone: exploitability (is it being exploited in the wild, e.g. CISA KEV list), asset criticality, exposure, available fix.</li><li><strong>Remediation options:</strong> patch, configuration change, compensating control (WAF rule, segmentation), accept the risk with sign-off.</li><li>Patch management: test, schedule, deploy, verify. Emergency path for critical issues.</li></ul>
+<table><tr><th>Term</th><th>Meaning</th></tr>
+<tr><td>Vulnerability scan</td><td>Automated detection of known issues</td></tr>
+<tr><td>Penetration test</td><td>Authorised manual attempt to exploit issues and show impact</td></tr>
+<tr><td>Zero-day</td><td>No patch available yet</td></tr>
+<tr><td>False positive / negative</td><td>Reported but not real / real but missed</td></tr></table>
+</div></details>
+
+<details class="lec" id="q4"><summary>Quiz 4: Web Application Security<span class="min">quiz</span></summary><div class="body">
+<ul>
+<li>SQLi cause: untrusted input concatenated into a query. Primary fix: parameterised queries.</li>
+<li>Blind SQLi: boolean-based vs time-based; no direct output.</li>
+<li>XSS types: reflected, stored, DOM. Fix: output encoding, CSP, HttpOnly cookies.</li>
+<li>Cookie flags: Secure, HttpOnly, SameSite.</li>
+<li>Vulnerability management lifecycle; CVE vs CVSS vs CWE; prioritise by exploitability and asset value.</li>
+<li>Scan vs penetration test.</li></ul>
+</div></details>
+
+</section>
+<section class="partsec" id="part-5">
+<h2 class="part">Part 5: Malware</h2>
+
+<details class="lec" id="l46"><summary>46. Malware: Introduction<span class="min">8 min</span></summary><div class="body">
+<p><strong>Malware</strong> is software designed to harm, steal, spy or gain unauthorised access.</p>
+<table><tr><th>Type</th><th>Key trait</th></tr>
+<tr><td>Virus</td><td>Attaches to files and needs user action to spread</td></tr>
+<tr><td>Worm</td><td>Self-replicates across networks without user action</td></tr>
+<tr><td>Trojan</td><td>Looks legitimate, hides malicious function, does not self-replicate</td></tr>
+<tr><td>Ransomware</td><td>Encrypts data and demands payment</td></tr>
+<tr><td>Spyware / keylogger</td><td>Secretly monitors and steals information</td></tr>
+<tr><td>Adware</td><td>Unwanted ads, may track</td></tr>
+<tr><td>Rootkit</td><td>Hides itself and other malware, deep control</td></tr>
+<tr><td>Logic bomb</td><td>Triggers on a condition or date</td></tr>
+<tr><td>Botnet / bot</td><td>Infected devices controlled remotely</td></tr>
+<tr><td>Fileless malware</td><td>Runs in memory using legitimate tools (PowerShell, WMI)</td></tr></table>
+<h3>Infection vectors</h3>
+<p>Phishing attachments and links, drive-by downloads, malicious or pirated software, infected USB, unpatched vulnerabilities, supply-chain compromise, weak remote access (RDP).</p>
+<h3>Motives</h3>
+<p>Money (ransom, fraud), espionage, sabotage, activism, botnet capacity.</p>
+</div></details>
+
+<details class="lec" id="l47"><summary>47. Viruses and Worms<span class="min">11 min</span></summary><div class="body">
+<h3>Virus</h3>
+<ul><li>Needs a host file or program and a user action (opening a file).</li><li>Types: file infector, boot sector, macro virus (Office documents), <strong>polymorphic</strong> (changes its code to evade signatures), <strong>metamorphic</strong> (rewrites itself), multipartite.</li><li>Stages: dormant, propagation, trigger, execution.</li></ul>
+<h3>Worm</h3>
+<ul><li>Standalone. Spreads automatically by exploiting vulnerabilities or sharing, often consuming bandwidth.</li><li>Examples: Morris worm (1988), ILOVEYOU, Conficker, <strong>WannaCry</strong> (2017, used the SMB EternalBlue vulnerability, delivered ransomware), Stuxnet (targeted industrial systems).</li></ul>
+<table><tr><th>Virus</th><th>Worm</th></tr>
+<tr><td>Needs host and user action</td><td>Independent, self-propagating</td></tr>
+<tr><td>Spreads via files</td><td>Spreads via network vulnerabilities</td></tr></table>
+<h3>Defence</h3>
+<p>Patch quickly, disable unneeded services (SMB v1), segment networks, endpoint protection, email filtering, disable Office macros from the internet.</p>
+</div></details>
+
+<details class="lec" id="l48"><summary>48. Trojans<span class="min">5 min</span></summary><div class="body">
+<p>Named after the Trojan horse: appears useful but carries a hidden payload.</p>
+<ul><li><strong>Remote Access Trojan (RAT):</strong> gives an attacker remote control.</li><li><strong>Banking trojan:</strong> steals financial credentials (injects into browser sessions).</li><li><strong>Backdoor:</strong> hidden access path.</li><li><strong>Dropper / downloader:</strong> installs more malware later.</li><li><strong>Trojan-Spy, Trojan-Ransom, fake antivirus.</strong></li></ul>
+<p>Does not self-replicate; relies on social engineering (cracked software, fake updates, malicious email attachments). Defence: download from trusted sources, verify hashes and signatures, application allow-listing, least privilege, user education.</p>
+</div></details>
+
+<details class="lec" id="l49"><summary>49. Spyware, Adware and Ransomware<span class="min">6 min</span></summary><div class="body">
+<h3>Spyware</h3>
+<p>Collects data silently: keystrokes (keyloggers), screenshots, browsing, credentials, microphone and camera access. Stalkerware targets individuals.</p>
+<h3>Adware</h3>
+<p>Displays unwanted advertisements, hijacks browser settings, may bundle with free software.</p>
+<h3>Ransomware</h3>
+<ul><li>Encrypts files (crypto-ransomware) or locks the system, then demands payment, often in cryptocurrency.</li><li><strong>Double extortion:</strong> steals data first and threatens to publish it. Ransomware-as-a-Service lets affiliates rent it.</li><li>Typical path: phishing or exposed RDP, then privilege escalation, lateral movement, backup deletion, mass encryption.</li></ul>
+<h3>Defence</h3>
+<ul><li><strong>Offline, immutable, tested backups</strong> (3-2-1 rule: 3 copies, 2 media, 1 offsite).</li><li>Patch, MFA, restrict RDP, segmentation, EDR, least privilege, email filtering.</li><li>Incident response plan. Paying does not guarantee recovery and funds criminals; consult authorities and legal advice.</li></ul>
+</div></details>
+
+<details class="lec" id="l50"><summary>50. Logic Bombs and Rootkits<span class="min">9 min</span></summary><div class="body">
+<h3>Logic bomb</h3>
+<p>Code that stays dormant until a condition is met (date, a user being removed from payroll, a file being deleted), then performs damage. Often placed by insiders.</p>
+<pre><code># illustrative pseudo-code of the idea
+if employee_record("alice").status == "terminated":
+    delete_critical_data()</code></pre>
+<p>Defence: code review, separation of duties, change control, monitoring, prompt deprovisioning.</p>
+<h3>Rootkit</h3>
+<p>Hides its presence and gives persistent privileged access. Levels:</p>
+<table><tr><th>Type</th><th>Location</th></tr>
+<tr><td>User mode</td><td>Replaces or hooks application-level functions</td></tr>
+<tr><td>Kernel mode</td><td>Modifies the operating system kernel or drivers</td></tr>
+<tr><td>Bootkit / firmware</td><td>Infects boot loader, UEFI/BIOS. Survives OS reinstall</td></tr>
+<tr><td>Hypervisor</td><td>Runs beneath the OS</td></tr></table>
+<p>Detection is hard because the OS itself may lie. Use offline or boot-time scans, integrity checking, memory forensics, secure boot, TPM measured boot. Remediation is often a full rebuild from known-good media.</p>
+</div></details>
+
+<details class="lec" id="l51"><summary>51. Antimalware<span class="min">12 min</span></summary><div class="body">
+<table><tr><th>Technique</th><th>How</th><th>Limit</th></tr>
+<tr><td><strong>Signature-based</strong></td><td>Matches known byte patterns or hashes</td><td>Misses new and polymorphic malware</td></tr>
+<tr><td><strong>Heuristic</strong></td><td>Looks for suspicious code traits</td><td>False positives</td></tr>
+<tr><td><strong>Behavioural</strong></td><td>Watches actions (mass file encryption, registry persistence)</td><td>Needs tuning, may detect late</td></tr>
+<tr><td><strong>Sandboxing</strong></td><td>Run in an isolated environment to observe</td><td>Malware may detect and evade the sandbox</td></tr>
+<tr><td><strong>Machine learning</strong></td><td>Classifies files and behaviour</td><td>Adversarial evasion</td></tr>
+<tr><td><strong>EDR / XDR</strong></td><td>Continuous endpoint telemetry, detection, response</td><td>Needs skilled triage</td></tr></table>
+<h3>Layered defence</h3>
+<ul><li>Keep OS and software patched, run least-privilege accounts.</li><li>Application allow-listing, disable macros and autorun, block risky attachments.</li><li>Network controls: DNS filtering, web proxy, email gateway, segmentation.</li><li>Regular backups, user training, centralised logging.</li></ul>
+<h3>Malware analysis (overview)</h3>
+<ul><li><strong>Static:</strong> inspect file without running (hashes, strings, imports, PE headers).</li><li><strong>Dynamic:</strong> run in an isolated sandbox and observe processes, files, registry, network.</li></ul>
+<pre><code>sha256sum sample.bin          # compute hash, look it up on VirusTotal
+strings sample.bin | less     # readable strings</code></pre>
+<p>Handle samples only in isolated lab VMs.</p>
+</div></details>
+
+<details class="lec" id="q5"><summary>Quiz 5: Malware<span class="min">quiz</span></summary><div class="body">
+<ul>
+<li>Virus needs host and user action; worm self-spreads; trojan disguises itself and does not replicate.</li>
+<li>WannaCry: worm plus ransomware via SMB (EternalBlue).</li>
+<li>Polymorphic changes appearance to evade signatures.</li>
+<li>Ransomware defence: offline backups, patching, MFA, segmentation; double extortion.</li>
+<li>Logic bomb = conditional trigger (often insider). Rootkit = hides presence.</li>
+<li>Antimalware types: signature, heuristic, behavioural, sandbox, EDR. Signature fails on new malware.</li></ul>
+</div></details>
+
+</section>
+<section class="partsec" id="part-6">
+<h2 class="part">Part 6: Cyber Kill Chain, Incident Response, IDS/IPS and Snort</h2>
+
+<details class="lec" id="l52"><summary>52. Cyber Kill Chain: How the Attack Begins<span class="min">7 min</span></summary><div class="body">
+<p>Lockheed Martin's model breaks an intrusion into seven stages. Stopping any stage breaks the chain.</p>
+<table><tr><th>#</th><th>Stage</th><th>Attacker goal</th><th>Defence examples</th></tr>
+<tr><td>1</td><td><strong>Reconnaissance</strong></td><td>Research the target (OSINT, scanning, employee info)</td><td>Limit public info, monitor scans, honeypots</td></tr>
+<tr><td>2</td><td><strong>Weaponization</strong></td><td>Pair an exploit with a payload (malicious document)</td><td>Threat intelligence, sandbox analysis</td></tr>
+<tr><td>3</td><td><strong>Delivery</strong></td><td>Send it (phishing, USB, compromised site)</td><td>Email filtering, awareness, web proxy</td></tr>
+<tr><td>4</td><td><strong>Exploitation</strong></td><td>Trigger the vulnerability or user action</td><td>Patching, DEP/ASLR, disable macros</td></tr>
+<tr><td>5</td><td><strong>Installation</strong></td><td>Establish persistence (backdoor, service, scheduled task)</td><td>EDR, application allow-listing, least privilege</td></tr>
+<tr><td>6</td><td><strong>Command and Control (C2)</strong></td><td>Remote channel to the implant</td><td>Egress filtering, DNS filtering, network monitoring</td></tr>
+<tr><td>7</td><td><strong>Actions on Objectives</strong></td><td>Steal data, encrypt, destroy, move laterally</td><td>Segmentation, DLP, backups, detection</td></tr></table>
+<p>The first stages are covered here: reconnaissance, weaponization, delivery and exploitation describe how the attack begins.</p>
+<h3>Recon types</h3>
+<ul><li><strong>Passive:</strong> no contact with the target (search engines, LinkedIn, WHOIS, certificate transparency logs).</li><li><strong>Active:</strong> direct probing (port scans, banner grabbing), which can be detected.</li></ul>
+</div></details>
+
+<details class="lec" id="l53"><summary>53. Cyber Kill Chain: Progression of Attack and Command and Control<span class="min">6 min</span></summary><div class="body">
+<ul>
+<li><strong>Persistence:</strong> registry run keys, scheduled tasks, new services, web shells, rogue accounts.</li>
+<li><strong>Command and Control:</strong> the implant "calls home" (beaconing) over HTTP/HTTPS, DNS, or social media APIs, often blending with normal traffic.</li>
+<li><strong>Beacon indicators:</strong> regular interval connections, unusual destinations, long DNS names, odd user agents.</li>
+<li><strong>Post-exploitation:</strong> privilege escalation, credential dumping, lateral movement (SMB, RDP, PsExec), discovery, then data staging and exfiltration.</li></ul>
+<p>Defence in depth: restrict outbound traffic, inspect DNS, segment the network, monitor for lateral movement, alert on privilege changes. Related frameworks: <strong>MITRE ATT&amp;CK</strong> (catalogue of attacker tactics and techniques), Diamond Model, Unified Kill Chain.</p>
+</div></details>
+
+<details class="lec" id="l54"><summary>54. Case Study: The Target Incident and the Cyber Kill Chain<span class="min">7 min</span></summary><div class="body">
+<p>The 2013 Target breach exposed about 40 million payment cards and 70 million customer records.</p>
+<table><tr><th>Stage</th><th>What happened</th></tr>
+<tr><td>Recon</td><td>Attackers identified third-party vendors with Target access (an HVAC contractor)</td></tr>
+<tr><td>Delivery / exploitation</td><td>Phishing of the vendor stole its credentials</td></tr>
+<tr><td>Installation</td><td>Used the vendor's network access, reached Target's network, installed malware on point-of-sale (POS) systems</td></tr>
+<tr><td>C2</td><td>Malware reported to attacker-controlled servers</td></tr>
+<tr><td>Actions on objectives</td><td>Card data scraped from POS memory and exfiltrated through internal staging servers</td></tr></table>
+<h3>Lessons</h3>
+<ul><li>Third-party/vendor risk and network segmentation (vendor access should not reach POS).</li><li>Security alerts were generated but not acted on: monitoring is useless without response.</li><li>Least privilege for vendors, MFA, egress filtering, PCI-DSS segmentation.</li></ul>
+</div></details>
+
+<details class="lec" id="l55"><summary>55. The Incident Response Lifecycle<span class="min">13 min</span></summary><div class="body">
+<p>NIST SP 800-61 lifecycle:</p>
+<pre><code>1 Preparation -> 2 Detection and Analysis -> 3 Containment, Eradication and Recovery -> 4 Post-Incident Activity
+                       ^                                                                       |
+                       +--------------------------- lessons learned --------------------------+</code></pre>
+<table><tr><th>Phase</th><th>Activities</th></tr>
+<tr><td><strong>Preparation</strong></td><td>IR plan and policy, team roles, contact lists, tools, logging, backups, training, tabletop exercises</td></tr>
+<tr><td><strong>Detection and analysis</strong></td><td>Alerts from SIEM, IDS, EDR, user reports. Triage: is it real? scope, severity, affected assets. Preserve evidence</td></tr>
+<tr><td><strong>Containment</strong></td><td>Short-term: isolate host, block IP, disable account. Long-term: temporary fixes while rebuilding</td></tr>
+<tr><td><strong>Eradication</strong></td><td>Remove malware and persistence, close the vulnerability, reset credentials</td></tr>
+<tr><td><strong>Recovery</strong></td><td>Restore from clean backups, monitor closely, return to service</td></tr>
+<tr><td><strong>Post-incident</strong></td><td>Lessons learned meeting, report, update controls and plan, legal/regulatory notification (for example GDPR 72 hours)</td></tr></table>
+<h3>Key practices</h3>
+<ul><li>Keep a timeline and document every action. Maintain <strong>chain of custody</strong> for evidence.</li><li>Collect volatile data first (memory, network connections) before powering off.</li><li>Define severity levels and escalation paths. Communicate through approved channels.</li><li>Distinguish an <em>event</em> (any observable occurrence) from an <em>incident</em> (violates policy or harms security).</li></ul>
+</div></details>
+
+<details class="lec" id="l56"><summary>56. Intrusion Detection Systems (IDS)<span class="min">11 min</span></summary><div class="body">
+<p>An IDS monitors traffic or hosts and <strong>alerts</strong> on suspicious activity. It does not block (passive).</p>
+<table><tr><th></th><th>NIDS (network)</th><th>HIDS (host)</th></tr>
+<tr><td>Sees</td><td>Network traffic at a tap or SPAN port</td><td>Logs, files, processes, registry on one host</td></tr>
+<tr><td>Examples</td><td>Snort, Suricata, Zeek</td><td>OSSEC/Wazuh, Tripwire, AIDE</td></tr>
+<tr><td>Limit</td><td>Cannot read encrypted payloads</td><td>Per-host deployment effort</td></tr></table>
+<h3>Detection methods</h3>
+<ul><li><strong>Signature-based:</strong> matches known patterns. Accurate for known attacks, blind to new ones.</li><li><strong>Anomaly-based:</strong> flags deviation from a learned baseline. Can find new attacks, more false positives.</li></ul>
+<h3>Alert outcomes</h3>
+<table><tr><th></th><th>Attack</th><th>No attack</th></tr>
+<tr><td>Alert</td><td>True positive</td><td>False positive (noise)</td></tr>
+<tr><td>No alert</td><td>False negative (missed attack, worst)</td><td>True negative</td></tr></table>
+<p>Tuning rules reduces false positives. Place sensors at the perimeter, DMZ and key internal segments. Feed alerts to a SIEM for correlation.</p>
+</div></details>
+
+<details class="lec" id="l57"><summary>57. Intrusion Prevention Systems (IPS)<span class="min">7 min</span></summary><div class="body">
+<p>An IPS sits <strong>inline</strong> and can <strong>block</strong> malicious traffic in real time (drop packets, reset connections, block IPs).</p>
+<table><tr><th>IDS</th><th>IPS</th></tr>
+<tr><td>Passive (copy of traffic)</td><td>Inline (traffic passes through)</td></tr>
+<tr><td>Alerts only</td><td>Alerts and blocks</td></tr>
+<tr><td>Failure does not stop traffic</td><td>Failure or false positive can block legitimate traffic or cause outage</td></tr></table>
+<ul><li>Run in detection mode first, tune, then enable blocking.</li><li>Use fail-open or high-availability designs for critical links.</li><li>Types: network IPS (NIPS), host IPS (HIPS), wireless IPS. Many NGFWs include IPS.</li></ul>
+</div></details>
+
+<details class="lec" id="l58"><summary>58. SNORT (IDS/IPS)<span class="min">12 min</span></summary><div class="body">
+<p>Snort is an open-source network IDS/IPS that analyses packets with rules. Modes: sniffer, packet logger, NIDS/IPS.</p>
+<pre><code>snort -v -i eth0                  # sniffer mode, print headers
+snort -dev -l ./log -i eth0       # packet logger (headers, payload, link layer)
+snort -T -c /etc/snort/snort.conf # test configuration
+snort -A console -q -c /etc/snort/snort.conf -i eth0   # IDS mode, alerts on console</code></pre>
+<h3>Rule structure (Snort 2 syntax)</h3>
+<pre><code>action protocol src_ip src_port direction dst_ip dst_port (options)
+
+alert tcp any any -> $HOME_NET 80 (msg:"Possible admin page access"; content:"/admin"; http_uri; sid:1000001; rev:1;)</code></pre>
+<table><tr><th>Part</th><th>Values</th></tr>
+<tr><td>Action</td><td><code>alert</code>, <code>log</code>, <code>pass</code>, <code>drop</code>/<code>reject</code> (inline)</td></tr>
+<tr><td>Protocol</td><td><code>tcp</code>, <code>udp</code>, <code>icmp</code>, <code>ip</code></td></tr>
+<tr><td>Direction</td><td><code>-&gt;</code> or <code>&lt;&gt;</code></td></tr>
+<tr><td>Options</td><td><code>msg</code>, <code>content</code>, <code>nocase</code>, <code>flags</code>, <code>threshold</code>, <code>sid</code> (unique ID, local rules 1000000+), <code>rev</code>, <code>classtype</code>, <code>reference</code></td></tr></table>
+<p>Variables such as <code>$HOME_NET</code> and <code>$EXTERNAL_NET</code> are set in <code>snort.conf</code>. Local rules go in <code>local.rules</code>. Snort 3 uses a slightly different configuration and rule syntax (Lua config; rule body similar).</p>
+</div></details>
+
+<details class="lec" id="l59"><summary>59. Lab: Writing Snort Rules<span class="min">24 min</span></summary><div class="body">
+<p>Practice writing rules for typical detections. Examples in Snort 2 style:</p>
+<pre><code># ICMP ping detection
+alert icmp any any -> $HOME_NET any (msg:"ICMP ping"; itype:8; sid:1000001; rev:1;)
+
+# SSH connection attempts
+alert tcp any any -> $HOME_NET 22 (msg:"SSH connection attempt"; flags:S; sid:1000002; rev:1;)
+
+# Possible SSH brute force: 5 SYNs in 60s from one source
+alert tcp any any -> $HOME_NET 22 (msg:"SSH brute force"; flags:S; threshold:type threshold, track by_src, count 5, seconds 60; sid:1000003; rev:1;)
+
+# FTP login with specific user
+alert tcp any any -> $HOME_NET 21 (msg:"FTP USER root"; content:"USER root"; nocase; sid:1000004; rev:1;)
+
+# Telnet (cleartext) traffic
+alert tcp any any -> $HOME_NET 23 (msg:"Telnet used"; sid:1000005; rev:1;)</code></pre>
+<h3>Workflow</h3>
+<ol><li>Write rules in <code>local.rules</code> with unique <code>sid</code>.</li><li>Test config: <code>snort -T -c snort.conf</code>.</li><li>Run Snort in alert mode, generate the traffic (ping, ssh, ftp).</li><li>Check alerts in console or <code>/var/log/snort/alert</code>.</li><li>Tune: too many alerts, tighten; no alert, check the interface, variables, direction.</li></ol>
+<p>Test against your lab VMs only.</p>
+</div></details>
+
+<details class="lec" id="l60"><summary>60. Lab Solution: Writing Snort Rules<span class="min">8 min</span></summary><div class="body">
+<p>Key points when checking your answers:</p>
+<ul><li>Header must match the traffic direction: client to server uses <code>-&gt;</code> with the server's port as the destination.</li><li>Options go inside parentheses, each ending with a semicolon.</li><li>Every rule needs a unique <code>sid</code>; missing semicolons are the commonest syntax error.</li><li>Content matches are case-sensitive unless <code>nocase</code> is set. Use <code>http_uri</code> or similar buffers to match the right part.</li><li>If nothing triggers: wrong interface (<code>-i</code>), <code>$HOME_NET</code> does not contain the lab IP, or the rules file is not included in <code>snort.conf</code>.</li></ul>
+</div></details>
+
+<details class="lec" id="l61"><summary>61. Lab: Snort, Monitoring Sensitive Web Access<span class="min">11 min</span></summary><div class="body">
+<p>Goal: alert when someone requests sensitive web resources.</p>
+<pre><code>alert tcp $EXTERNAL_NET any -> $HOME_NET 80 (msg:"Access to /admin"; flow:to_server,established; content:"GET"; http_method; content:"/admin"; http_uri; nocase; sid:1000010; rev:1;)
+
+alert tcp any any -> $HOME_NET 80 (msg:"Access to passwd file"; content:"/etc/passwd"; nocase; sid:1000011; rev:1;)
+
+alert tcp any any -> $HOME_NET 80 (msg:"Login page POST"; content:"POST"; http_method; content:"/login"; http_uri; sid:1000012; rev:1;)</code></pre>
+<ul><li><code>flow:to_server,established</code> limits matching to client requests on an established connection.</li><li>Generate the test traffic with a browser or <code>curl</code> to the lab web server and verify the alerts.</li><li>HTTPS traffic cannot be matched this way unless it is decrypted.</li></ul>
+</div></details>
+
+<details class="lec" id="l62"><summary>62. Lab Solution: Snort, Monitoring Sensitive Web Access<span class="min">5 min</span></summary><div class="body">
+<ul><li>Confirm the rule fires on <code>curl http://LAB-IP/admin</code>.</li><li>If nothing fires: check <code>http_inspect</code> preprocessor is enabled (Snort 2), correct <code>$HOME_NET</code>, and that content is not split across packets.</li><li>Write distinct <code>msg</code> text so the alert log is meaningful, and add <code>classtype</code> for prioritisation.</li></ul>
+</div></details>
+
+</section>
+<section class="partsec" id="part-7">
+<h2 class="part">Part 7: Network Forensics, tcpdump and Wireshark</h2>
+
+<details class="lec" id="l63"><summary>63. Network Forensics: Introduction<span class="min">12 min</span></summary><div class="body">
+<p>Network forensics captures, records and analyses network traffic to investigate incidents, find evidence and understand what happened.</p>
+<h3>Data sources</h3>
+<table><tr><th>Source</th><th>What it gives</th></tr>
+<tr><td>Full packet capture (PCAP)</td><td>Complete content, highest detail, large storage</td></tr>
+<tr><td>Flow data (NetFlow, IPFIX)</td><td>Who talked to whom, ports, bytes, times; no content</td></tr>
+<tr><td>Logs</td><td>Firewall, proxy, DNS, web server, authentication, IDS alerts</td></tr>
+<tr><td>Network device state</td><td>ARP and routing tables, DHCP leases</td></tr></table>
+<h3>Process</h3>
+<ol><li><strong>Identify</strong> what to collect, <strong>preserve</strong> evidence (copy, hash with SHA-256, read-only working copies).</li><li><strong>Collect</strong> with taps, SPAN/mirror ports or host captures.</li><li><strong>Examine and analyse</strong>: timeline, conversations, protocols, anomalies.</li><li><strong>Report</strong> findings, with reproducible steps.</li></ol>
+<ul><li>Maintain <strong>chain of custody</strong> and document every step so evidence stands up legally.</li><li>Encryption limits visibility: use metadata, endpoint logs, TLS decryption where lawful (keys, proxies).</li><li>Privacy and law: capture only with authority.</li></ul>
+</div></details>
+
+<details class="lec" id="l64"><summary>64. Packet and Protocol Analysis<span class="min">20 min</span></summary><div class="body">
+<p>Read packets layer by layer.</p>
+<table><tr><th>Layer</th><th>Fields to look at</th></tr>
+<tr><td>Ethernet</td><td>Source/destination MAC</td></tr>
+<tr><td>IP</td><td>Source/destination IP, TTL, protocol, fragmentation flags</td></tr>
+<tr><td>TCP</td><td>Ports, flags (SYN, ACK, FIN, RST, PSH), sequence numbers, window size</td></tr>
+<tr><td>UDP / ICMP</td><td>Ports, type and code</td></tr>
+<tr><td>Application</td><td>HTTP requests, DNS queries, FTP commands, SMTP</td></tr></table>
+<h3>Patterns and what they suggest</h3>
+<table><tr><th>Observation</th><th>Suggests</th></tr>
+<tr><td>Many SYNs to many ports, few replies</td><td>Port scan</td></tr>
+<tr><td>Many SYNs to one port, no ACK</td><td>SYN flood</td></tr>
+<tr><td>Repeated failed logins to one service</td><td>Brute force</td></tr>
+<tr><td>Regular small outbound connections</td><td>C2 beaconing</td></tr>
+<tr><td>Large outbound transfer to an unknown host</td><td>Data exfiltration</td></tr>
+<tr><td>Many DNS queries with long random names</td><td>DNS tunnelling</td></tr>
+<tr><td>Duplicate IP-to-MAC claims in ARP</td><td>ARP spoofing</td></tr>
+<tr><td>Cleartext protocols (HTTP, FTP, Telnet) with credentials</td><td>Exposed credentials</td></tr></table>
+<h3>Useful techniques</h3>
+<ul><li><strong>Follow a TCP stream</strong> to reconstruct a conversation.</li><li><strong>Export objects</strong> (files) transferred over HTTP/SMB/FTP and hash them.</li><li>Build a <strong>timeline</strong>, check <strong>conversations</strong> and <strong>endpoints</strong> by volume.</li><li>Use <strong>GeoIP</strong> and reputation lookups for unfamiliar IPs.</li></ul>
+</div></details>
+
+<details class="lec" id="l65"><summary>65. Lab: Forensic Investigation using tcpdump<span class="min">19 min</span></summary><div class="body">
+<p><code>tcpdump</code> is a command-line packet capture and reading tool.</p>
+<pre><code>tcpdump -D                              # list interfaces
+sudo tcpdump -i eth0                    # live capture
+sudo tcpdump -i eth0 -nn -c 100         # no name resolution, stop after 100 packets
+sudo tcpdump -i eth0 -w capture.pcap    # write to file
+tcpdump -nn -r capture.pcap             # read a capture
+tcpdump -nn -A -r capture.pcap          # show ASCII payload
+tcpdump -nn -X -r capture.pcap          # hex and ASCII</code></pre>
+<h3>Filters (BPF)</h3>
+<pre><code>host 10.0.0.5
+src host 10.0.0.5          dst host 10.0.0.5
+net 192.168.1.0/24
+port 80                    portrange 1-1024
+tcp   udp   icmp   arp
+tcp and port 21
+'tcp[tcpflags] &amp; tcp-syn != 0'
+host 10.0.0.5 and not port 22
+src host 10.0.0.5 and dst port 443</code></pre>
+<h3>Investigation tips</h3>
+<pre><code># top talkers
+tcpdump -nn -r capture.pcap | awk '{print $3}' | cut -d. -f1-4 | sort | uniq -c | sort -rn | head
+# find clear text login
+tcpdump -nn -A -r capture.pcap 'tcp port 21' | grep -i -E "USER|PASS"
+# DNS queries
+tcpdump -nn -r capture.pcap 'udp port 53'</code></pre>
+<p>Hash the PCAP before analysis to prove it was not altered: <code>sha256sum capture.pcap</code>. Typical tasks: identify attacker IP, services targeted, timeline, and data taken.</p>
+</div></details>
+
+<details class="lec" id="l66"><summary>66. Lab Solution: Forensic Investigation using tcpdump<span class="min">4 min</span></summary><div class="body">
+<p>Approach for the solution:</p>
+<ol><li>Read the capture, count packets, find the busiest source and destination.</li><li>Identify the protocol and port the attacker used (for example repeated connections to port 21 or 22).</li><li>Look at payloads (<code>-A</code>) for commands, usernames and responses.</li><li>Determine the first and last packet times to build a timeline.</li><li>Summarise: attacker IP, victim IP, method, outcome.</li></ol>
+</div></details>
+
+<details class="lec" id="l67"><summary>67. Wireshark: Overview<span class="min">17 min</span></summary><div class="body">
+<p>Wireshark is a graphical packet analyser. Panes: <strong>packet list</strong>, <strong>packet details</strong> (layer tree), <strong>packet bytes</strong>.</p>
+<h3>Capturing</h3>
+<ol><li>Choose the interface, click the shark fin to start, stop with the red square.</li><li>Save as <code>.pcapng</code> or open existing <code>.pcap</code> files.</li><li>Capture needs privileges (Npcap on Windows).</li></ol>
+<h3>Key features</h3>
+<ul><li><strong>Follow stream:</strong> right click a packet, Follow, TCP/HTTP/UDP stream.</li><li><strong>Statistics:</strong> Conversations, Endpoints, Protocol Hierarchy, I/O Graph.</li><li><strong>File, Export Objects:</strong> HTTP, SMB, FTP-DATA, IMF (email) files.</li><li><strong>Coloring rules:</strong> for example black with red text for TCP problems, RST in red.</li><li><strong>Expert Info:</strong> warnings, retransmissions, malformed packets.</li><li><strong>Name resolution</strong> and time display formats (View menu): use UTC for investigations.</li><li>Use <strong>Decode As</strong> when traffic uses a non-standard port.</li></ul>
+<p>Command-line sibling: <code>tshark -r capture.pcap -Y "http.request" -T fields -e ip.src -e http.host</code>.</p>
+</div></details>
+
+<details class="lec" id="l68"><summary>68. Wireshark: Display Filters<span class="min">13 min</span></summary><div class="body">
+<p>Display filters hide packets from an already captured view. They use Wireshark's own field syntax.</p>
+<pre><code>ip.addr == 10.0.0.5
+ip.src == 10.0.0.5 &amp;&amp; ip.dst == 10.0.0.9
+tcp.port == 80          tcp.dstport == 443
+udp.port == 53
+http                    dns                  ftp                  smtp
+http.request.method == "POST"
+http.host contains "example"
+http.response.code == 404
+dns.qry.name contains "evil"
+tcp.flags.syn == 1 &amp;&amp; tcp.flags.ack == 0       # SYN only (scan / flood)
+tcp.flags.reset == 1
+tcp.analysis.retransmission
+frame contains "password"
+ftp.request.command == "USER" || ftp.request.command == "PASS"
+!(arp || dns || icmp)
+ip.addr == 10.0.0.0/24
+eth.addr == 00:11:22:33:44:55
+tls.handshake.type == 1                          # ClientHello</code></pre>
+<ul><li>Operators: <code>==</code>, <code>!=</code>, <code>&gt;</code>, <code>contains</code>, <code>matches</code>, <code>&amp;&amp;</code>, <code>||</code>, <code>!</code>.</li><li>The bar turns green when the filter is valid, red when not.</li><li>Right click a field, <em>Apply as Filter</em> to build filters quickly.</li></ul>
+</div></details>
+
+<details class="lec" id="l69"><summary>69. Wireshark: Capture Filters<span class="min">11 min</span></summary><div class="body">
+<p>Capture filters limit what is <strong>recorded</strong> (set before capturing), using BPF syntax like tcpdump. Use them on busy links to save space.</p>
+<pre><code>host 10.0.0.5
+net 192.168.0.0/16
+port 80
+not port 22
+tcp port 21 or tcp port 23
+src host 10.0.0.5 and tcp
+ether host 00:11:22:33:44:55</code></pre>
+<table><tr><th>Capture filter</th><th>Display filter</th></tr>
+<tr><td>Applied before capture, packets are discarded</td><td>Applied after, nothing lost</td></tr>
+<tr><td>BPF syntax (<code>port 80</code>)</td><td>Wireshark syntax (<code>tcp.port == 80</code>)</td></tr>
+<tr><td>Cannot be changed once running</td><td>Changeable any time</td></tr></table>
+<p>Advice: when unsure, capture broadly and filter later; use capture filters when disk or privacy limits matter.</p>
+</div></details>
+
+<details class="lec" id="l70"><summary>70. Lab Wireshark: Credentials Breach Investigation<span class="min">15 min</span></summary><div class="body">
+<p>Scenario: determine how credentials were exposed. Cleartext protocols (FTP, Telnet, HTTP Basic or form logins, POP3) reveal them in a capture.</p>
+<h3>Steps</h3>
+<ol>
+<li>Open the PCAP, check <em>Statistics, Protocol Hierarchy</em> to see which protocols appear.</li>
+<li>Filter for authentication traffic:
+<pre><code>ftp.request.command == "USER" || ftp.request.command == "PASS"
+http.request.method == "POST"
+telnet
+pop || imap</code></pre></li>
+<li>Right click a packet, <em>Follow, TCP Stream</em> to read the login exchange.</li>
+<li>Note the client IP, server IP, username, timestamp and whether the login succeeded (FTP <code>230</code> = success, <code>530</code> = failure).</li>
+<li>Look for what the attacker did next: commands, downloaded files (<em>Export Objects</em>).</li></ol>
+<h3>Findings to report</h3>
+<p>Affected account, source host, protocol, time window, and recommendation: replace cleartext protocols with encrypted ones (SFTP/SSH, HTTPS), rotate the credentials, add MFA.</p>
+</div></details>
+
+<details class="lec" id="l71"><summary>71. Lab Solution Wireshark: Credentials Breach Investigation<span class="min">5 min</span></summary><div class="body">
+<ul><li>The answer is located by following the TCP stream of the FTP/HTTP login and reading the USER and PASS lines.</li><li>Confirm success via the server's reply code and subsequent activity from the same IP.</li><li>Write down packet numbers and timestamps as evidence.</li><li>Root cause: credentials sent unencrypted across the network.</li></ul>
+</div></details>
+
+<details class="lec" id="l72"><summary>72. Lab Wireshark: ACME Corporate Data Breach<span class="min">10 min</span></summary><div class="body">
+<p>Scenario: investigate how data left the ACME network. Use a structured approach:</p>
+<ol>
+<li><strong>Overview:</strong> Statistics, Conversations (sort by bytes) to find unusual large transfers, and Endpoints for external IPs.</li>
+<li><strong>Identify the attacker/victim</strong> and the protocol used for transfer (HTTP, FTP, SMB, DNS).</li>
+<li><strong>Reconstruct:</strong> Follow stream, Export Objects to recover transferred files; hash them.</li>
+<li><strong>Timeline:</strong> first malicious packet, access to sensitive data, exfiltration, end.</li>
+<li><strong>Entry point:</strong> look earlier in the capture for the initial compromise (scan, exploit, phishing download, login).</li>
+<li><strong>Impact:</strong> what data (file names, content) and how much.</li></ol>
+<pre><code>http.request.method == "POST" &amp;&amp; frame.len &gt; 1000
+ip.dst == ATTACKER_IP
+dns.qry.name.len &gt; 50
+smb2.cmd == 5                  # file create/open</code></pre>
+</div></details>
+
+<details class="lec" id="l73"><summary>73. Lab Solution Wireshark: ACME Corporate Data Breach<span class="min">16 min</span></summary><div class="body">
+<p>How a good solution is structured (specific answers come from your PCAP):</p>
+<ul>
+<li><strong>Initial access:</strong> the first suspicious inbound activity or login.</li>
+<li><strong>Actions:</strong> reconnaissance, access to sensitive files, staging.</li>
+<li><strong>Exfiltration:</strong> destination IP, protocol, volume, and recovered file contents.</li>
+<li><strong>Indicators of compromise:</strong> attacker IPs, domains, file hashes, user agents.</li>
+<li><strong>Recommendations:</strong> block IOCs, patch the entry vector, restrict egress, encrypt protocols, add DLP and monitoring, reset affected credentials, and apply notification obligations.</li></ul>
+</div></details>
+
+</section>
+<section class="partsec" id="part-8">
+<h2 class="part">Part 8: Identity, Access Management and Access Control Models</h2>
+
+<details class="lec" id="l74"><summary>74. Why Identity and Access Management (IAM) Matters<span class="min">10 min</span></summary><div class="body">
+<p>Most breaches involve stolen, weak or over-privileged credentials. Identity is the new perimeter, since users work from anywhere and apps live in the cloud.</p>
+<ul><li><strong>Risk reduction:</strong> least privilege limits what a compromised account can do.</li><li><strong>Compliance:</strong> regulations (GDPR, SOX, HIPAA, PCI-DSS) require access control and audit trails.</li><li><strong>Efficiency:</strong> automated onboarding and offboarding, self-service password reset, SSO.</li><li><strong>Visibility:</strong> who accessed what, when.</li></ul>
+<h3>IAM components</h3>
+<table><tr><th>Component</th><th>Purpose</th></tr>
+<tr><td>Identity lifecycle (provisioning)</td><td>Create, modify, remove accounts as people join, move, leave</td></tr>
+<tr><td>Authentication</td><td>Passwords, MFA, biometrics, passkeys, SSO</td></tr>
+<tr><td>Authorisation</td><td>Roles, permissions, policies</td></tr>
+<tr><td>Directory</td><td>Central store of identities (Active Directory, Entra ID, LDAP)</td></tr>
+<tr><td>PAM</td><td>Control and record privileged access</td></tr>
+<tr><td>Governance</td><td>Access reviews, certification, segregation of duties</td></tr>
+<tr><td>Audit and logging</td><td>Evidence and detection</td></tr></table>
+<p>Common failures: orphaned accounts after people leave, privilege creep, shared accounts, default passwords, no MFA on admin accounts.</p>
+</div></details>
+
+<details class="lec" id="l75"><summary>75. Access Control Models: Overview<span class="min">6 min</span></summary><div class="body">
+<p>An access control model defines how decisions about "who can do what to which resource" are made.</p>
+<pre><code>Subject (user, process)  --requests action-->  Object (file, database, API)
+                    Policy / model decides: allow or deny</code></pre>
+<table><tr><th>Model</th><th>Decision based on</th><th>Who sets the rules</th></tr>
+<tr><td>DAC</td><td>Owner's choice</td><td>Resource owner</td></tr>
+<tr><td>MAC</td><td>Labels and clearance</td><td>System / central authority</td></tr>
+<tr><td>RBAC</td><td>User's role</td><td>Administrators</td></tr>
+<tr><td>ABAC</td><td>Attributes of user, resource, environment</td><td>Policy engine</td></tr>
+<tr><td>Also: rule-based, ReBAC (relationships), PBAC</td><td></td><td></td></tr></table>
+<p>Common concepts: <strong>subject</strong>, <strong>object</strong>, <strong>permission</strong> (read, write, execute), <strong>least privilege</strong>, <strong>default deny</strong>, <strong>separation of duties</strong>.</p>
+</div></details>
+
+<details class="lec" id="l76"><summary>76. Discretionary and Mandatory Access Control<span class="min">13 min</span></summary><div class="body">
+<h3>DAC: Discretionary</h3>
+<p>The owner decides who gets access. Flexible and common (Windows NTFS permissions, Unix file modes, sharing a Google Doc).</p>
+<pre><code>ls -l report.txt
+-rw-r----- 1 alice finance 1200 report.txt      # owner rw, group r, others none
+chmod 640 report.txt
+chown alice:finance report.txt
+# ACLs
+setfacl -m u:bob:r report.txt</code></pre>
+<ul><li>Pros: easy and flexible. Cons: owners can make mistakes or share too widely; malware running as the user inherits the user's rights (Trojan problem).</li></ul>
+<h3>MAC: Mandatory</h3>
+<p>The system enforces access using <strong>security labels</strong> (classification on objects, clearance on subjects). Users cannot override it. Used in military and high-security environments; SELinux and AppArmor apply MAC on Linux.</p>
+<pre><code>Classifications: Unclassified &lt; Confidential &lt; Secret &lt; Top Secret
+Subject clearance must dominate the object's label (and need-to-know compartments)</code></pre>
+<table><tr><th>Model</th><th>Property</th></tr>
+<tr><td>Bell-LaPadula (confidentiality)</td><td>No read up, no write down</td></tr>
+<tr><td>Biba (integrity)</td><td>No read down, no write up</td></tr></table>
+<table><tr><th>DAC</th><th>MAC</th></tr>
+<tr><td>Owner controlled</td><td>System controlled</td></tr><tr><td>Flexible</td><td>Rigid, strong</td></tr>
+<tr><td>Commercial and personal use</td><td>Government, military, critical systems</td></tr></table>
+</div></details>
+
+<details class="lec" id="l77"><summary>77. Role-Based Access Control (RBAC)<span class="min">11 min</span></summary><div class="body">
+<p>Permissions are assigned to <strong>roles</strong>, and users are assigned to roles.</p>
+<pre><code>User --(member of)--> Role --(has)--> Permissions --(on)--> Resources
+Alice -> Accountant -> {view_invoices, create_invoices}
+Bob   -> Auditor    -> {view_invoices, view_logs}</code></pre>
+<ul><li><strong>Benefits:</strong> simple administration (change a role once), maps to job functions, supports least privilege and separation of duties, easy audits.</li><li><strong>Role hierarchy:</strong> senior roles inherit junior role permissions.</li><li><strong>Constraints:</strong> static separation (cannot hold both "requester" and "approver") and dynamic separation (not active together in one session).</li><li><strong>Weaknesses:</strong> <em>role explosion</em> when too many special cases, hard to express context (time, location), roles can accumulate permissions over time.</li></ul>
+<h3>Simple code illustration</h3>
+<pre><code>ROLE_PERMS = {
+    "accountant": {"invoice:read", "invoice:create"},
+    "auditor":    {"invoice:read", "log:read"},
+}
+USER_ROLES = {"alice": ["accountant"], "bob": ["auditor"]}
+
+def allowed(user, perm):
+    return any(perm in ROLE_PERMS[r] for r in USER_ROLES.get(user, []))
+
+allowed("bob", "invoice:create")    # False</code></pre>
+<p>Examples: AWS IAM roles, Kubernetes RBAC, database roles, application admin/editor/viewer.</p>
+</div></details>
+
+<details class="lec" id="l78"><summary>78. Practice Activity: RBAC<span class="min">9 min</span></summary><div class="body">
+<p>Exercise approach: design roles for a small organisation.</p>
+<ol><li>List the job functions (for example HR, Finance, IT admin, Employee).</li><li>List resources and actions (payroll: read/write, employee records, server config).</li><li>Create the permission matrix:
+<table><tr><th></th><th>Payroll read</th><th>Payroll write</th><th>HR records</th><th>Server config</th></tr>
+<tr><td>Employee</td><td>own only</td><td>-</td><td>-</td><td>-</td></tr>
+<tr><td>HR</td><td>yes</td><td>-</td><td>yes</td><td>-</td></tr>
+<tr><td>Finance</td><td>yes</td><td>yes</td><td>-</td><td>-</td></tr>
+<tr><td>IT admin</td><td>-</td><td>-</td><td>-</td><td>yes</td></tr></table></li>
+<li>Check for conflicts (separation of duties: the person who creates a payment should not approve it).</li>
+<li>Review: does any role have more than it needs?</li></ol>
+</div></details>
+
+<details class="lec" id="l79"><summary>79. Attribute-Based Access Control (ABAC)<span class="min">10 min</span></summary><div class="body">
+<p>Decisions use <strong>attributes</strong> evaluated by policy rules at request time.</p>
+<ul><li><strong>Subject attributes:</strong> department, clearance, job title, employment status.</li><li><strong>Resource attributes:</strong> sensitivity, owner, type, project.</li><li><strong>Action:</strong> read, edit, delete.</li><li><strong>Environment:</strong> time, location, device compliance, risk score.</li></ul>
+<pre><code>ALLOW if  user.department == resource.department
+      AND resource.sensitivity &lt;= user.clearance
+      AND request.time BETWEEN 08:00 AND 18:00
+      AND device.managed == true</code></pre>
+<pre><code>def allow(user, res, ctx):
+    return (user["dept"] == res["dept"]
+            and res["level"] &lt;= user["clearance"]
+            and 8 &lt;= ctx["hour"] &lt; 18
+            and ctx["managed_device"])</code></pre>
+<table><tr><th>RBAC</th><th>ABAC</th></tr>
+<tr><td>Simple, easy to audit</td><td>Fine-grained, dynamic, scales without role explosion</td></tr>
+<tr><td>Static</td><td>Context-aware</td></tr>
+<tr><td>Hard to express context</td><td>Policies are more complex to design, test and audit</td></tr></table>
+<p>Standards and tools: XACML, AWS IAM conditions and tags, Open Policy Agent. Often combined: RBAC for coarse access, ABAC for finer conditions.</p>
+</div></details>
+
+<details class="lec" id="l80"><summary>80. Selecting the Right Access Control Model<span class="min">4 min</span></summary><div class="body">
+<table><tr><th>Situation</th><th>Choice</th></tr>
+<tr><td>Small team, personal files, flexibility</td><td>DAC</td></tr>
+<tr><td>Classified data, strict enforcement, regulated environments</td><td>MAC</td></tr>
+<tr><td>Typical enterprise with clear job functions</td><td>RBAC</td></tr>
+<tr><td>Complex, dynamic rules, many contexts (cloud, data sharing, zero trust)</td><td>ABAC (often with RBAC)</td></tr></table>
+<p>Factors: sensitivity of data, size and change rate, compliance, administrative capacity, need for context, and auditability. Start simple (RBAC), add attributes where roles are not enough.</p>
+</div></details>
+
+<details class="lec" id="q6"><summary>Quiz 6: Access Control Models<span class="min">quiz</span></summary><div class="body">
+<ul>
+<li>DAC: owner decides. MAC: system labels and clearance (Bell-LaPadula no read up, no write down; Biba protects integrity).</li>
+<li>RBAC: permissions to roles, users to roles. Role explosion is the weakness.</li>
+<li>ABAC: policy on subject, resource, action and environment attributes. Most flexible.</li>
+<li>Least privilege, separation of duties, default deny.</li>
+<li>AuthN (who) vs AuthZ (what allowed) vs accounting (what done).</li></ul>
+</div></details>
+
+</section>
+<section class="partsec" id="part-9">
+<h2 class="part">Part 9: Governance, Risk and Compliance (GRC)</h2>
+
+<details class="lec" id="l81"><summary>81. Why GRC Matters<span class="min">8 min</span></summary><div class="body">
+<table><tr><th>Pillar</th><th>Question</th></tr>
+<tr><td><strong>Governance</strong></td><td>Who decides, and does security support business goals? (policies, roles, oversight)</td></tr>
+<tr><td><strong>Risk</strong></td><td>What could go wrong, how likely, how bad, and what do we do about it?</td></tr>
+<tr><td><strong>Compliance</strong></td><td>Are we meeting laws, regulations, standards and our own policies?</td></tr></table>
+<ul><li>Aligns security spending with business priorities and risk appetite.</li><li>Avoids fines, legal action and reputation damage.</li><li>Builds customer trust and enables business (certifications such as ISO 27001, SOC 2).</li><li>Gives a repeatable way to make decisions instead of reacting to each incident.</li></ul>
+<p>Frameworks: ISO/IEC 27001 and 27002, NIST CSF and SP 800-53, COBIT, CIS Controls, SOC 2.</p>
+</div></details>
+
+<details class="lec" id="l82"><summary>82. GRC in Action: Real World Example<span class="min">10 min</span></summary><div class="body">
+<p>Example flow for a company handling customer card payments:</p>
+<ol><li><strong>Governance:</strong> the board approves an information security policy and appoints a CISO.</li><li><strong>Compliance requirement:</strong> PCI-DSS applies to card data.</li><li><strong>Risk assessment:</strong> finds card data stored unencrypted and a flat network (high risk).</li><li><strong>Treatment plan:</strong> encrypt data, segment the card environment, restrict access, add logging (each with an owner and deadline).</li><li><strong>Controls and evidence:</strong> configuration records, access reviews, scan reports.</li><li><strong>Audit:</strong> internal and external assessors test the controls.</li><li><strong>Reporting and improvement:</strong> metrics to management, findings tracked to closure, policy updates.</li></ol>
+<p>Result: security effort is tied to a regulation, a documented risk, an owner and evidence.</p>
+</div></details>
+
+<details class="lec" id="l83"><summary>83. Security Policies: Key Policies<span class="min">13 min</span></summary><div class="body">
+<table><tr><th>Policy</th><th>Purpose and typical content</th></tr>
+<tr><td><strong>Acceptable Use (AUP)</strong></td><td>What employees may and may not do with company systems</td></tr>
+<tr><td><strong>Information Security</strong></td><td>Overall principles, roles and responsibilities</td></tr>
+<tr><td><strong>Access Control</strong></td><td>Least privilege, approvals, reviews, leavers</td></tr>
+<tr><td><strong>Password / Authentication</strong></td><td>Length, MFA, storage, reset</td></tr>
+<tr><td><strong>Data Classification and Handling</strong></td><td>Public, internal, confidential, restricted; storage and sharing rules</td></tr>
+<tr><td><strong>Data Retention and Disposal</strong></td><td>How long to keep data, secure destruction</td></tr>
+<tr><td><strong>Incident Response</strong></td><td>Reporting, roles, escalation</td></tr>
+<tr><td><strong>Business Continuity and Disaster Recovery</strong></td><td>RTO, RPO, backups, recovery plans</td></tr>
+<tr><td><strong>Remote Work / BYOD</strong></td><td>Device requirements, VPN, MDM</td></tr>
+<tr><td><strong>Backup</strong></td><td>Frequency, offsite, testing</td></tr>
+<tr><td><strong>Change Management</strong></td><td>Approval and testing of changes</td></tr>
+<tr><td><strong>Third-Party / Vendor</strong></td><td>Due diligence, contracts, monitoring</td></tr>
+<tr><td><strong>Privacy</strong></td><td>How personal data is handled</td></tr>
+<tr><td><strong>Physical Security</strong></td><td>Facilities, visitors, equipment</td></tr></table>
+<p>Good policies are short, approved by management, communicated, acknowledged by staff, reviewed at least yearly, and enforceable.</p>
+<ul><li><strong>RTO</strong> (Recovery Time Objective): maximum acceptable downtime. <strong>RPO</strong> (Recovery Point Objective): maximum acceptable data loss, measured in time.</li></ul>
+</div></details>
+
+<details class="lec" id="l84"><summary>84. Change Management<span class="min">10 min</span></summary><div class="body">
+<p>A controlled process for changes to systems, so they do not cause outages or security gaps.</p>
+<pre><code>Request -> Assess (risk, impact) -> Approve (CAB) -> Test -> Schedule -> Implement -> Verify -> Document / close
+                                                                   \-> Rollback plan if it fails</code></pre>
+<table><tr><th>Type</th><th>Meaning</th></tr>
+<tr><td>Standard</td><td>Low-risk, pre-approved, repeatable</td></tr>
+<tr><td>Normal</td><td>Needs assessment and approval</td></tr>
+<tr><td>Emergency</td><td>Urgent fix, expedited approval, reviewed afterwards</td></tr></table>
+<ul><li><strong>CAB</strong> (Change Advisory Board) reviews significant changes.</li><li>Include a <strong>rollback plan</strong>, testing in a non-production environment, and a maintenance window.</li><li>Maintain a <strong>configuration baseline</strong> and track drift. Update CMDB/asset records.</li><li>Security link: unauthorised or untested changes cause misconfigurations, an OWASP and common breach cause. Separation of duties: the developer should not approve their own change into production.</li></ul>
+</div></details>
+
+<details class="lec" id="l85"><summary>85. Risk in Cyber Security<span class="min">6 min</span></summary><div class="body">
+<pre><code>Risk = Likelihood x Impact       (or  Threat x Vulnerability x Asset value)</code></pre>
+<table><tr><th>Term</th><th>Meaning</th></tr>
+<tr><td><strong>Asset</strong></td><td>Anything of value (data, systems, people, reputation)</td></tr>
+<tr><td><strong>Threat</strong></td><td>Potential cause of harm (attacker, malware, fire, error)</td></tr>
+<tr><td><strong>Vulnerability</strong></td><td>Weakness a threat can use</td></tr>
+<tr><td><strong>Likelihood</strong></td><td>Chance it happens</td></tr>
+<tr><td><strong>Impact</strong></td><td>Consequence if it happens</td></tr>
+<tr><td><strong>Inherent risk</strong></td><td>Before controls</td></tr>
+<tr><td><strong>Residual risk</strong></td><td>Remaining after controls</td></tr>
+<tr><td><strong>Risk appetite / tolerance</strong></td><td>How much risk the organisation accepts</td></tr></table>
+<p>Example: an unpatched public web server (vulnerability) can be exploited by criminals (threat). The likelihood is high and the impact on customer data is high, so the risk is high. Risk can be reduced, never fully eliminated.</p>
+</div></details>
+
+<details class="lec" id="l86"><summary>86. Risk Management Process<span class="min">9 min</span></summary><div class="body">
+<pre><code>1 Identify -> 2 Analyse -> 3 Evaluate -> 4 Treat -> 5 Monitor and review
+          ^______________ continuous cycle, with communication ______________|</code></pre>
+<p>Based on ISO 31000 / NIST SP 800-30 / NIST RMF. Each step is covered in the next lectures. Key points:</p>
+<ul><li>Start with <strong>scope and context</strong>: what is in scope, criteria, risk appetite.</li><li>Keep a <strong>risk register</strong> (risk, owner, rating, treatment, status).</li><li>Involve business owners, not only IT. Report to management.</li><li>Repeat regularly and when things change (new system, new threat, incident).</li></ul>
+</div></details>
+
+<details class="lec" id="l87"><summary>87. Risk Management Step 1: Identifying Risks<span class="min">13 min</span></summary><div class="body">
+<ol><li><strong>Identify assets</strong> and their value (asset inventory, data classification, business process mapping).</li><li><strong>Identify threats:</strong> external attackers, insiders, malware, natural disasters, supplier failure, human error.</li><li><strong>Identify vulnerabilities:</strong> scans, penetration tests, audits, configuration reviews, past incidents.</li><li><strong>Identify existing controls.</strong></li><li><strong>Record risk scenarios</strong> as statements: "Because [vulnerability], [threat] could [event], causing [impact] to [asset]".</li></ol>
+<h3>Techniques</h3>
+<p>Interviews and workshops, checklists, threat modelling (STRIDE), threat intelligence, MITRE ATT&amp;CK, brainstorming, vendor assessments, review of incident history.</p>
+<table><tr><th>STRIDE</th><th>Violates</th></tr>
+<tr><td>Spoofing</td><td>Authentication</td></tr><tr><td>Tampering</td><td>Integrity</td></tr><tr><td>Repudiation</td><td>Non-repudiation</td></tr>
+<tr><td>Information disclosure</td><td>Confidentiality</td></tr><tr><td>Denial of service</td><td>Availability</td></tr><tr><td>Elevation of privilege</td><td>Authorisation</td></tr></table>
+</div></details>
+
+<details class="lec" id="l88"><summary>88. Risk Management Step 2: Analysing Risks<span class="min">11 min</span></summary><div class="body">
+<h3>Qualitative</h3>
+<p>Rate likelihood and impact on scales (Low, Medium, High or 1 to 5) and use a risk matrix.</p>
+<table><tr><th></th><th>Impact Low</th><th>Impact Med</th><th>Impact High</th></tr>
+<tr><td>Likelihood High</td><td>Medium</td><td>High</td><td>Critical</td></tr>
+<tr><td>Likelihood Med</td><td>Low</td><td>Medium</td><td>High</td></tr>
+<tr><td>Likelihood Low</td><td>Low</td><td>Low</td><td>Medium</td></tr></table>
+<p>Fast and easy, but subjective.</p>
+<h3>Quantitative</h3>
+<pre><code>AV  = Asset Value
+EF  = Exposure Factor (% of asset lost in one event)
+SLE = AV x EF                  Single Loss Expectancy
+ARO = Annualised Rate of Occurrence
+ALE = SLE x ARO                Annualised Loss Expectancy
+
+Example: server worth 100,000, EF 40%, happens once every 2 years
+SLE = 40,000;  ARO = 0.5;  ALE = 20,000 per year</code></pre>
+<p>Cost-benefit rule: a control is worth it if the reduction in ALE exceeds the annual cost of the control. Quantitative is objective but needs reliable data. Semi-quantitative combines both.</p>
+</div></details>
+
+<details class="lec" id="l89"><summary>89. Risk Management Step 3: Evaluating Risks<span class="min">9 min</span></summary><div class="body">
+<p>Compare analysed risk against the organisation's <strong>risk criteria and appetite</strong> to decide which risks need action and in what order.</p>
+<ul><li>Rank risks in the register (critical to low).</li><li>Risks above tolerance need treatment. Those within tolerance may be accepted and monitored.</li><li>Consider legal obligations: a compliance requirement may force treatment regardless of score.</li><li>Consider cost, feasibility, and dependency between risks.</li></ul>
+<p>Output: a prioritised list with decisions on which risks to treat first and who owns them.</p>
+</div></details>
+
+<details class="lec" id="l90"><summary>90. Risk Management Step 4: Treating Risks<span class="min">13 min</span></summary><div class="body">
+<table><tr><th>Option</th><th>Meaning</th><th>Example</th></tr>
+<tr><td><strong>Mitigate (reduce)</strong></td><td>Add controls to lower likelihood or impact</td><td>Patching, MFA, encryption</td></tr>
+<tr><td><strong>Transfer (share)</strong></td><td>Move financial impact to a third party</td><td>Cyber insurance, outsourcing with contract</td></tr>
+<tr><td><strong>Avoid</strong></td><td>Stop the risky activity</td><td>Discontinue a risky service</td></tr>
+<tr><td><strong>Accept (retain)</strong></td><td>Knowingly live with the risk (documented, approved)</td><td>Low risk or too costly to fix</td></tr></table>
+<ul><li>Create a <strong>risk treatment plan</strong>: action, owner, budget, deadline.</li><li>Calculate <strong>residual risk</strong> after treatment and get formal acceptance from the risk owner.</li><li>Insurance transfers cost, not accountability or reputation damage.</li></ul>
+</div></details>
+
+<details class="lec" id="l91"><summary>91. Risk Management Step 5: Monitoring Risk<span class="min">7 min</span></summary><div class="body">
+<ul><li>Track whether controls work: key risk indicators (KRIs), metrics (patch compliance, phishing click rate, mean time to detect and respond), audits and tests.</li><li>Re-assess on change: new technology, new vendor, new threat, incident, regulation.</li><li>Review the risk register on a schedule and report to management.</li><li>Feed lessons from incidents into the process.</li></ul>
+<p>Risk management is cyclical: it never "finishes".</p>
+</div></details>
+
+<details class="lec" id="l92"><summary>92. Practice Activity: Risk Management Case Study<span class="min">4 min</span></summary><div class="body">
+<p>Exercise pattern: given a short scenario (for example a clinic storing patient data on a shared drive with weak passwords and no backups), complete:</p>
+<ol><li>List assets, threats and vulnerabilities.</li><li>Write the risk scenarios and rate likelihood and impact.</li><li>Prioritise.</li><li>Choose a treatment for each (mitigate, transfer, avoid, accept) and name controls.</li></ol>
+</div></details>
+
+<details class="lec" id="l93"><summary>93. Solution Practice Activity: Risk Management Case Study<span class="min">9 min</span></summary><div class="body">
+<p>Illustrative solution for the clinic example:</p>
+<table><tr><th>Risk</th><th>Rating</th><th>Treatment</th></tr>
+<tr><td>Patient data stolen via weak passwords</td><td>High</td><td>Mitigate: MFA, strong password policy, access control by role</td></tr>
+<tr><td>Ransomware with no backups</td><td>Critical</td><td>Mitigate: offline tested backups, patching, EDR. Transfer: cyber insurance</td></tr>
+<tr><td>Regulatory fine (health privacy law)</td><td>High</td><td>Mitigate: encryption, audit logs, staff training</td></tr>
+<tr><td>Power outage affecting records</td><td>Low</td><td>Accept or mitigate with UPS</td></tr></table>
+<p>Your course solution may differ in wording; the structure (identify, rate, prioritise, treat with owner and deadline) is what matters.</p>
+</div></details>
+
+<details class="lec" id="l94"><summary>94. Security Controls for Mitigating Risk<span class="min">5 min</span></summary><div class="body">
+<p>Controls are safeguards that reduce risk. Classify by <strong>nature</strong>:</p>
+<table><tr><th>Category</th><th>Examples</th></tr>
+<tr><td><strong>Administrative / managerial</strong></td><td>Policies, training, risk assessments, background checks</td></tr>
+<tr><td><strong>Technical (logical)</strong></td><td>Encryption, firewalls, MFA, antivirus, IDS</td></tr>
+<tr><td><strong>Physical</strong></td><td>Locks, guards, CCTV, badges, fences</td></tr></table>
+<p>Defence in depth: layer several controls so one failure does not expose the asset. Compensating controls provide an alternative where the preferred control is not possible.</p>
+</div></details>
+
+<details class="lec" id="l95"><summary>95. Security Controls: By Function<span class="min">13 min</span></summary><div class="body">
+<table><tr><th>Function</th><th>Purpose</th><th>Examples</th></tr>
+<tr><td><strong>Preventive</strong></td><td>Stop it happening</td><td>Firewall, MFA, encryption, locks, training, least privilege</td></tr>
+<tr><td><strong>Detective</strong></td><td>Spot it while or after it happens</td><td>IDS, SIEM, log review, CCTV, audits, file integrity monitoring</td></tr>
+<tr><td><strong>Corrective</strong></td><td>Fix and restore</td><td>Patching, restore from backup, incident response, antivirus quarantine</td></tr>
+<tr><td><strong>Deterrent</strong></td><td>Discourage attackers</td><td>Warning banners, visible cameras, legal notices, policies with penalties</td></tr>
+<tr><td><strong>Recovery</strong></td><td>Return to normal operations</td><td>DR site, backups, failover</td></tr>
+<tr><td><strong>Compensating</strong></td><td>Alternative when the main control is not feasible</td><td>Extra monitoring where patching is impossible</td></tr>
+<tr><td><strong>Directive</strong></td><td>Tell people what to do</td><td>Policies, procedures, signs</td></tr></table>
+<p>A control can fit several categories (a camera is detective and deterrent). Balance: prevention is cheapest, but assume prevention will fail and invest in detection and recovery.</p>
+</div></details>
+
+<details class="lec" id="l96"><summary>96. Practice Activity: Security Controls<span class="min">7 min</span></summary><div class="body">
+<p>Exercise: classify each control by nature and function.</p>
+<table><tr><th>Control</th><th>Nature</th><th>Function</th></tr>
+<tr><td>Firewall rule blocking port 23</td><td>Technical</td><td>Preventive</td></tr>
+<tr><td>Security awareness training</td><td>Administrative</td><td>Preventive</td></tr>
+<tr><td>Log review by SOC</td><td>Administrative/technical</td><td>Detective</td></tr>
+<tr><td>Restore from backup</td><td>Technical</td><td>Corrective/recovery</td></tr>
+<tr><td>Security guard</td><td>Physical</td><td>Preventive, deterrent</td></tr>
+<tr><td>"Monitored" warning banner</td><td>Administrative</td><td>Deterrent</td></tr></table>
+</div></details>
+
+</section>
+<section class="partsec" id="part-10">
+<h2 class="part">Part 10: Generative AI in Security and Careers</h2>
+
+<details class="lec" id="l97"><summary>97. Generative AI for Cyber Security<span class="min">7 min</span></summary><div class="body">
+<h3>Defensive uses</h3>
+<ul><li>Summarise alerts and incident timelines, draft reports and runbooks.</li><li>Explain suspicious scripts and log lines, translate queries (natural language to SIEM query, KQL or SPL).</li><li>Help triage phishing emails, enrich indicators of compromise, assist with malware analysis and code review.</li><li>Generate detection rules and test data, support security training.</li></ul>
+<h3>Risks and limits</h3>
+<ul><li><strong>Hallucination:</strong> confident but wrong output. Always verify.</li><li><strong>Data leakage:</strong> do not paste secrets, customer data or confidential logs into public AI tools. Use approved enterprise tools.</li><li><strong>Prompt injection:</strong> untrusted text (emails, web pages, logs) can contain instructions that hijack an AI assistant.</li><li><strong>Attacker use:</strong> more convincing phishing, deepfake voice and video for fraud, faster malware and reconnaissance. Awareness training needs to account for this.</li><li><strong>Model and supply-chain risks:</strong> poisoned data, insecure plugins, over-privileged AI agents.</li></ul>
+<div class="box tip"><strong class="t">Principle</strong>Keep a human in the loop for decisions and actions. Use AI to speed up analysis, not to replace judgement.</div>
+</div></details>
+
+<details class="lec" id="l98"><summary>98. Leveraging GenAI for Ransomware Identification<span class="min">11 min</span></summary><div class="body">
+<p>Use a model to help analyse artefacts and indicators of a suspected ransomware incident.</p>
+<h3>Ransomware indicators</h3>
+<ul><li>Mass file renames with new extensions, many files modified in a short time, high entropy file content.</li><li>Ransom note files (<code>README.txt</code>) dropped in many folders.</li><li>Deletion of shadow copies (<code>vssadmin delete shadows</code>), disabling of recovery or security tools.</li><li>Unusual process activity, lateral movement, large outbound transfers before encryption (double extortion).</li></ul>
+<h3>Prompting an assistant (sanitised data only)</h3>
+<pre><code>You are a SOC analyst assistant.
+Task: assess whether these log lines indicate ransomware.
+For each, say: suspicious or normal, why, and the MITRE ATT&amp;CK technique if known.
+Finish with recommended containment steps.
+If unsure, say so.
+
+Logs:
+&lt;paste sanitised log lines&gt;</code></pre>
+<h3>Good practice</h3>
+<ul><li>Provide structured evidence (timestamps, process names, command lines, file counts).</li><li>Ask for reasoning and confidence, then <strong>verify against real tools</strong> (EDR, SIEM, hash lookups).</li><li>Combine with deterministic detection: entropy checks, canary files, file-change rate alerts.</li><li>Immediate response is not AI work: isolate hosts, preserve evidence, follow the incident response plan.</li></ul>
+</div></details>
+
+<details class="lec" id="l99"><summary>99. Practice Activity: GenAI for Ransomware<span class="min">4 min</span></summary><div class="body">
+<p>Exercise: give the AI assistant a set of sample events and ask it to identify the ransomware activity and propose actions. Check that your prompt includes the role, task, data, output format and an instruction to flag uncertainty.</p>
+</div></details>
+
+<details class="lec" id="l100"><summary>100. Solution Practice Activity: GenAI for Ransomware<span class="min">6 min</span></summary><div class="body">
+<p>A strong answer typically identifies:</p>
+<ul><li>Shadow copy deletion and backup tampering.</li><li>Mass file modification or renaming with an unfamiliar extension.</li><li>A ransom note and the process responsible.</li><li>Likely initial access and lateral movement clues.</li></ul>
+<p>Recommended actions: isolate affected machines, disable compromised accounts, preserve memory and logs, check backups are intact, scope the impact, notify per policy and law, then eradicate and restore. Note any model errors you spotted, which shows why verification matters.</p>
+</div></details>
+
+<details class="lec" id="l101"><summary>101. Choosing Your Cybersecurity Career<span class="min">10 min</span></summary><div class="body">
+<table><tr><th>Area</th><th>Work</th></tr>
+<tr><td>Blue team (defence)</td><td>SOC analyst, incident responder, threat hunter, detection engineer</td></tr>
+<tr><td>Red team (offence)</td><td>Penetration tester, red team operator, exploit developer</td></tr>
+<tr><td>Purple team</td><td>Combines both to improve detection</td></tr>
+<tr><td>Engineering and architecture</td><td>Security engineer, cloud security, application security (DevSecOps), network security</td></tr>
+<tr><td>GRC</td><td>Risk analyst, compliance, auditor, privacy officer</td></tr>
+<tr><td>Forensics</td><td>Digital forensics, malware analysis</td></tr>
+<tr><td>Leadership</td><td>Security manager, CISO</td></tr></table>
+<h3>How to choose</h3>
+<ul><li>Do you like investigating (SOC, forensics), building (engineering), breaking (pentest) or governing (GRC)?</li><li>Try labs, CTFs (TryHackMe, Hack The Box), and small projects to find what you enjoy.</li><li>Entry paths: IT support, networking, development, then specialise.</li></ul>
+<h3>Certifications (common)</h3>
+<p>CompTIA Security+, Network+; (ISC)2 SSCP and CISSP; CEH, OSCP; GIAC (GSEC, GCIH); ISACA CISA, CISM; cloud security certifications (AWS, Azure). Pick based on role and employer demand.</p>
+</div></details>
+
+<details class="lec" id="l102"><summary>102. Security Analyst: The Foundation Role<span class="min">10 min</span></summary><div class="body">
+<p>The security analyst protects an organisation's systems by monitoring, assessing and improving security.</p>
+<h3>Typical duties</h3>
+<ul><li>Monitor alerts and logs, investigate suspicious events.</li><li>Run vulnerability scans and help prioritise patches.</li><li>Review access rights, policy compliance and configurations.</li><li>Assist with incident response and write reports.</li><li>Support awareness training and audits.</li></ul>
+<h3>Skills</h3>
+<ul><li>Networking (TCP/IP, DNS, HTTP), operating systems (Windows, Linux), security concepts (CIA, IAM, cryptography).</li><li>Tools: SIEM, vulnerability scanners, Wireshark, Nmap, EDR.</li><li>Scripting (Python, PowerShell, Bash), clear writing and communication, analytical thinking.</li></ul>
+<p>It is a good foundation role from which to move into SOC, incident response, engineering or GRC.</p>
+</div></details>
+
+<details class="lec" id="l103"><summary>103. SOC Analyst: The Blue Team Role<span class="min">8 min</span></summary><div class="body">
+<p>A Security Operations Center (SOC) monitors the organisation 24/7.</p>
+<table><tr><th>Tier</th><th>Role</th></tr>
+<tr><td>Tier 1</td><td>Alert triage: validate, classify, escalate or close</td></tr>
+<tr><td>Tier 2</td><td>Deeper investigation, containment, incident handling</td></tr>
+<tr><td>Tier 3</td><td>Threat hunting, advanced forensics, detection engineering</td></tr>
+<tr><td>SOC manager</td><td>Process, staffing, metrics</td></tr></table>
+<h3>Daily work</h3>
+<ul><li>Work the alert queue in the <strong>SIEM</strong> (Splunk, Microsoft Sentinel, Elastic, QRadar).</li><li>Use EDR, IDS/IPS (Snort, Suricata), threat intelligence, and ticketing and playbooks (SOAR).</li><li>Investigate: Who? What? When? Where? How far did it spread? Document and hand over at shift change.</li></ul>
+<p>Metrics: mean time to detect (MTTD), mean time to respond (MTTR), false positive rate. Challenges: alert fatigue, shift work, constant learning. Blue-team skills from this course: IDS/IPS, Snort, Wireshark, tcpdump, incident response lifecycle, kill chain, malware basics.</p>
+</div></details>
+
+<details class="lec" id="l104"><summary>104. Cybersecurity Career Roadmap<span class="min">7 min</span></summary><div class="body">
+<ol>
+<li><strong>Foundations:</strong> networking, Linux and Windows, scripting, security basics (this course).</li><li><strong>Hands-on practice:</strong> home lab (VirtualBox), CTFs, TryHackMe or Hack The Box, Wireshark packet captures.</li><li><strong>Entry certification:</strong> Security+ (or similar).</li><li><strong>First role:</strong> help desk or IT support, junior security or SOC analyst.</li><li><strong>Specialise:</strong> incident response, pentesting, cloud security, GRC, application security.</li><li><strong>Advanced credentials and experience:</strong> CISSP, OSCP, GIAC, cloud certifications, or leadership paths.</li><li><strong>Keep learning:</strong> follow threat news, MITRE ATT&amp;CK, vendor advisories, build a portfolio (write-ups, blog, GitHub), network with the community.</li></ol>
+<div class="box tip"><strong class="t">Advice</strong>Show practical skill: documented labs and investigations count as much as certificates. Always stay legal and ethical: practise only on authorised targets.</div>
+</div></details>
+
+</section>
+</main>
+</div>
+</body>
+</html>
