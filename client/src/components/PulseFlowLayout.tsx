@@ -214,7 +214,9 @@ export default function PulseFlowLayout({ children }: { children: React.ReactNod
     return () => document.removeEventListener("keydown", onKey);
   }, [mobileOpen]);
 
-  const SidebarContent = ({ mobile = false }: { mobile?: boolean }) => {
+  // A render function, not a component: a component declared here would get a new identity on
+  // every render, so React would remount the sidebar on each navigation and reset its scroll.
+  const renderSidebar = (mobile = false) => {
     const isCollapsed = collapsed && !mobile;
     return (
       <div className="flex flex-col h-full">
@@ -290,7 +292,7 @@ export default function PulseFlowLayout({ children }: { children: React.ReactNod
         "hidden lg:flex flex-col border-r border-border bg-sidebar transition-all duration-200 shrink-0 relative",
         collapsed ? "w-14" : "w-56"
       )}>
-        <SidebarContent />
+        {renderSidebar()}
         {/* Collapse toggle */}
         <button
           type="button"
@@ -313,7 +315,7 @@ export default function PulseFlowLayout({ children }: { children: React.ReactNod
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <SidebarContent mobile />
+            {renderSidebar(true)}
           </aside>
         </div>
       )}
