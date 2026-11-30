@@ -1,7 +1,7 @@
 import { Skeleton } from "@/components/ui/skeleton";
 import { trpc } from "@/lib/trpc";
 import { cn } from "@/lib/utils";
-import { ShieldCheck, TrendingUp, AlertTriangle, HelpCircle } from "lucide-react";
+import { ShieldCheck, TrendingUp, AlertTriangle, HelpCircle, CheckCircle2, XCircle } from "lucide-react";
 
 const LABELS: Record<string, string> = {
   ema_alignment: "EMA Alignment",
@@ -99,8 +99,8 @@ function ReliabilityCard({ r }: { r: Row }) {
       {(r.goodSignals > 0 || r.badSignals > 0) && (
         <div className="flex items-center gap-2 text-3xs pt-1 border-t border-border/50">
           <span className="text-muted-foreground">Feedback:</span>
-          {r.goodSignals > 0 && <span className="text-bull">✅ {r.goodSignals} good</span>}
-          {r.badSignals > 0 && <span className="text-bear">❌ {r.badSignals} bad</span>}
+          {r.goodSignals > 0 && <span className="text-bull inline-flex items-center gap-1"><CheckCircle2 className="h-3 w-3" aria-hidden="true" />{r.goodSignals} good</span>}
+          {r.badSignals > 0 && <span className="text-bear inline-flex items-center gap-1"><XCircle className="h-3 w-3" aria-hidden="true" />{r.badSignals} bad</span>}
         </div>
       )}
 

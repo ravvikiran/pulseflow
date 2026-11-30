@@ -1,5 +1,6 @@
+import { useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
-import { TrendingUp, TrendingDown, ExternalLink } from "lucide-react";
+import { TrendingUp, TrendingDown, ExternalLink, ArrowUp, ArrowDown, ChevronsUpDown } from "lucide-react";
 import { Link } from "wouter";
 import { Sparkline } from "@/components/Sparkline";
 import { trpc } from "@/lib/trpc";
@@ -34,9 +35,44 @@ interface AssetTableProps {
 }
 
 function formatPrice(price: number, currency?: string): string {
-  if (currency === "INR") return `₹${price.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
-  if (currency === "USD") return `$${price.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
-  return price.toLocaleString(undefined, { maximumFractionDigits: 2 });
+  // Sub-dollar coins (PEPE, SHIB) need more decimals or they show as 0.
+  const digits = Math.abs(price) >= 1 ? 2 : Math.abs(price) >= 0.01 ? 4 : 8;
+  if (currency === "INR") return `₹${price.toLocaleString("en-IN", { maximumFractionDigits: digits })}`;
+  if (currency === "USD") return `$${price.toLocaleString("en-US", { maximumFractionDigits: digits })}`;
+  return price.toLocaleString(undefined, { maximumFractionDigits: digits });
+}
+
+type SortKey = "symbol" | "sector" | "price" | "changePercent" | "volume" | "score";
+type SortState = { key: SortKey; dir: "asc" | "desc" } | null;
+
+function SortHeader({
+  label, sortKey, sort, onSort, align = "right", className,
+}: {
+  label: string; sortKey: SortKey; sort: SortState; onSort: (k: SortKey) => void;
+  align?: "left" | "right"; className?: string;
+}) {
+  const active = sort?.key === sortKey ? sort.dir : null;
+  return (
+    <th
+      scope="col"
+      aria-sort={active === "asc" ? "ascending" : active === "desc" ? "descending" : "none"}
+      className={cn("px-1 py-1 text-2xs font-semibold text-muted-foreground uppercase tracking-wider", align === "left" ? "text-left" : "text-right", className)}
+    >
+      <button
+        type="button"
+        onClick={() => onSort(sortKey)}
+        className={cn(
+          "inline-flex items-center gap-1 rounded px-2 py-1 uppercase tracking-wider hover:text-foreground focus-ring",
+          active && "text-foreground"
+        )}
+      >
+        {label}
+        {active === "asc" ? <ArrowUp className="w-3 h-3" aria-hidden="true" />
+          : active === "desc" ? <ArrowDown className="w-3 h-3" aria-hidden="true" />
+          : <ChevronsUpDown className="w-3 h-3 opacity-50" aria-hidden="true" />}
+      </button>
+    </th>
+  );
 }
 
 function formatVolume(vol: number): string {
@@ -51,6 +87,24 @@ export function AssetTable({
   showVolume = false, showSparkline = false, linkPrefix = "/assets", emptyMessage = "No assets found",
   compact = false, className
 }: AssetTableProps) {
+  const [sort, setSort] = useState<SortState>(null);
+  // Click cycles: highest first, lowest first, back to the original order.
+  const onSort = (key: SortKey) =>
+    setSort(prev => (prev?.key !== key ? { key, dir: "desc" } : prev.dir === "desc" ? { key, dir: "asc" } : null));
+  const rows = useMemo(() => {
+    if (!sort) return assets;
+    const sign = sort.dir === "asc" ? 1 : -1;
+    return [...assets].sort((a, b) => {
+      const av = a[sort.key], bv = b[sort.key];
+      if (av == null && bv == null) return 0;
+      if (av == null) return 1; // missing values always last
+      if (bv == null) return -1;
+      return typeof av === "string" || typeof bv === "string"
+        ? sign * String(av).localeCompare(String(bv))
+        : sign * ((av as number) - (bv as number));
+    });
+  }, [assets, sort]);
+
   // Real trend lines: the last ~20 daily closes from the server (cached upstream).
   const sparkSymbols = showSparkline ? assets.slice(0, 40).map(a => a.symbol) : [];
   const { data: sparklines } = trpc.assets.sparklines.useQuery(
@@ -77,18 +131,18 @@ export function AssetTable({
         <table className="w-full pf-table">
           <thead>
             <tr className="border-b border-border">
-              {showRank && <th className="text-left px-3 py-2 text-2xs font-semibold text-muted-foreground uppercase tracking-wider w-8">#</th>}
-              <th className="text-left px-3 py-2 text-2xs font-semibold text-muted-foreground uppercase tracking-wider">Symbol</th>
-              {showSector && <th className="text-left px-3 py-2 text-2xs font-semibold text-muted-foreground uppercase tracking-wider hidden md:table-cell">Sector</th>}
-              <th className="text-right px-3 py-2 text-2xs font-semibold text-muted-foreground uppercase tracking-wider">Price</th>
-              <th className="text-right px-3 py-2 text-2xs font-semibold text-muted-foreground uppercase tracking-wider">Change</th>
-              {showSparkline && <th className="text-right px-3 py-2 text-2xs font-semibold text-muted-foreground uppercase tracking-wider hidden sm:table-cell">Trend</th>}
-              {showVolume && <th className="text-right px-3 py-2 text-2xs font-semibold text-muted-foreground uppercase tracking-wider hidden lg:table-cell">Volume</th>}
-              {showScore && <th className="text-right px-3 py-2 text-2xs font-semibold text-muted-foreground uppercase tracking-wider">Score</th>}
+              {showRank && <th scope="col" className="text-left px-3 py-2 text-2xs font-semibold text-muted-foreground uppercase tracking-wider w-8">#</th>}
+              <SortHeader label="Symbol" sortKey="symbol" sort={sort} onSort={onSort} align="left" />
+              {showSector && <SortHeader label="Sector" sortKey="sector" sort={sort} onSort={onSort} align="left" className="hidden md:table-cell" />}
+              <SortHeader label="Price" sortKey="price" sort={sort} onSort={onSort} />
+              <SortHeader label="Change" sortKey="changePercent" sort={sort} onSort={onSort} />
+              {showSparkline && <th scope="col" className="text-right px-3 py-2 text-2xs font-semibold text-muted-foreground uppercase tracking-wider hidden sm:table-cell">Trend</th>}
+              {showVolume && <SortHeader label="Volume" sortKey="volume" sort={sort} onSort={onSort} className="hidden lg:table-cell" />}
+              {showScore && <SortHeader label="Score" sortKey="score" sort={sort} onSort={onSort} />}
             </tr>
           </thead>
           <tbody>
-            {assets.map((asset, idx) => {
+            {rows.map((asset, idx) => {
               const isPositive = (asset.changePercent ?? 0) >= 0;
               return (
                 <tr key={asset.symbol} className="border-b border-border/50 hover:bg-accent/30 transition-colors">

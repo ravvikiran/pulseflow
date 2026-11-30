@@ -1,3 +1,4 @@
+import { useLiveInterval } from "@/hooks/usePreferences";
 import { MarketStatusPill } from "@/components/MarketStatus";
 import { useState, useMemo } from "react";
 import { trpc } from "@/lib/trpc";
@@ -182,10 +183,10 @@ export default function CryptoDashboard() {
   const [tab, setTab] = useState<"gainers" | "losers" | "altcoin">("gainers");
 
   const { data, isLoading, isError, refetch, isFetching, dataUpdatedAt } = trpc.crypto.dashboard.useQuery(undefined, {
-    refetchInterval: 60000,
+    refetchInterval: useLiveInterval(60000),
   });
   const { data: heatmapData, isLoading: heatLoading } = trpc.crypto.heatmap.useQuery(undefined, {
-    refetchInterval: 60000,
+    refetchInterval: useLiveInterval(60000),
   });
   const { data: fearGreedHistory } = trpc.crypto.fearGreedHistory.useQuery({ days: 30 });
 
@@ -302,7 +303,7 @@ export default function CryptoDashboard() {
             {[
               { label: "Bitcoin (BTC)", pct: data.btcDominance, color: "var(--color-bull)" },
               { label: "Ethereum (ETH)", pct: data.ethDominance, color: "var(--color-primary)" },
-              { label: "Altcoins", pct: Math.max(0, 100 - data.btcDominance - data.ethDominance), color: "oklch(0.72 0.12 280)" },
+              { label: "Altcoins", pct: Math.max(0, 100 - data.btcDominance - data.ethDominance), color: "var(--color-crypto)" },
             ].map(({ label, pct, color }) => (
               <div key={label} className="flex items-center justify-between text-xs">
                 <div className="flex items-center gap-2">

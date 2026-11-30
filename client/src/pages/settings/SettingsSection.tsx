@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useId } from "react";
 import { cn } from "@/lib/utils";
 import { LucideIcon } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 interface SettingsSectionProps {
   title: string;
@@ -129,24 +130,20 @@ interface SelectFieldProps {
 export function SelectField({ value, onChange, options, disabled, className, "aria-label": ariaLabel }: SelectFieldProps) {
   const labelledBy = useContext(RowLabelContext);
   return (
-    <select
-      aria-label={ariaLabel}
-      aria-labelledby={ariaLabel ? undefined : labelledBy}
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      disabled={disabled}
-      className={cn(
-        "bg-background border border-border/60 rounded-lg px-3 py-1.5 text-sm text-foreground",
-        "focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500/50",
-        "transition-colors cursor-pointer min-w-[140px]",
-        disabled && "opacity-50 cursor-not-allowed",
-        className
-      )}
-    >
-      {options.map((opt) => (
-        <option key={opt.value} value={opt.value}>{opt.label}</option>
-      ))}
-    </select>
+    <Select value={value} onValueChange={onChange} disabled={disabled}>
+      <SelectTrigger
+        aria-label={ariaLabel}
+        aria-labelledby={ariaLabel ? undefined : labelledBy}
+        className={cn("h-9 min-w-[140px] text-sm", className)}
+      >
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        {options.map((opt) => (
+          <SelectItem key={opt.value} value={opt.value} className="text-sm">{opt.label}</SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   );
 }
 
@@ -245,7 +242,7 @@ export function SensitivitySlider({ value, onChange }: SensitivitySliderProps) {
             className={cn(
               "px-3 py-1 rounded-md text-xs font-medium transition-all border",
               value === level
-                ? `${levelColors[level]} text-white border-transparent`
+                ? `${levelColors[level]} text-black border-transparent`
                 : "bg-muted/50 text-muted-foreground border-border/40 hover:border-border"
             )}
           >

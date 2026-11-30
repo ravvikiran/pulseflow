@@ -1,3 +1,5 @@
+import { QueryErrorState, StateView } from "@/components/shared/StateView";
+import { useLiveInterval } from "@/hooks/usePreferences";
 import { trpc } from "@/lib/trpc";
 import { cn } from "@/lib/utils";
 import { Gem, Flame, CircleDot, RefreshCw } from "lucide-react";
@@ -22,8 +24,8 @@ const CATEGORY_COLORS: Record<string, string> = {
 };
 
 export default function Commodities() {
-  const { data: commodities, isLoading, refetch, isFetching } = trpc.commodities.list.useQuery(undefined, {
-    refetchInterval: 60000,
+  const { data: commodities, isLoading, isError, refetch, isFetching } = trpc.commodities.list.useQuery(undefined, {
+    refetchInterval: useLiveInterval(60000),
   });
 
   return (
@@ -41,12 +43,16 @@ export default function Commodities() {
         </Button>
       </div>
 
-      {isLoading ? (
+      {isError && !commodities ? (
+        <div className="pf-card"><QueryErrorState size="sm" title="Couldn't load commodity prices" onRetry={() => refetch()} isRetrying={isFetching} /></div>
+      ) : isLoading ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {Array.from({ length: 8 }).map((_, i) => (
             <div key={i} className="pf-card p-4 h-28 animate-pulse bg-muted/30" />
           ))}
         </div>
+      ) : !commodities || commodities.length === 0 ? (
+        <div className="pf-card"><StateView size="sm" title="No commodity prices right now" description="The data source returned nothing. Try again in a moment." /></div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {commodities?.map((item: any) => {

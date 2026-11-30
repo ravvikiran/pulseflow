@@ -1,18 +1,21 @@
-import { useState, useEffect, useCallback } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 
 const STORAGE_KEY = "pulseflow_preferences";
 
+export type ThemePreference = "dark" | "light" | "system";
+export type LandingPage = "home" | "india" | "crypto" | "us";
+
 export interface UserPreferences {
-  theme: "dark" | "light" | "system";
-  defaultLandingPage: "home" | "india" | "crypto" | "us";
-  timezone: string;
-  currency: string;
-  language: string;
-  preferredModules: string[];
-  preferredTimeframe: string;
+  theme: ThemePreference;
+  defaultLandingPage: LandingPage;
+  /** Seconds between automatic refreshes of the scanner pages. */
   scannerRefreshInterval: number;
+  /** Seconds between automatic refreshes of sector heatmaps. */
   heatmapRefreshInterval: number;
-  defaultChartInterval: string;
+  /** When false, nothing refetches on a timer; use the Refresh buttons. */
+  autoRefresh: boolean;
+  /** Turns off animations and transitions. */
+  performanceMode: boolean;
   alertEmail: boolean;
   alertEmailAddress: string | null;
   alertTelegram: boolean;
@@ -23,23 +26,15 @@ export interface UserPreferences {
   alertBreakout: boolean;
   alertSectorMomentum: boolean;
   alertSensitivity: "low" | "medium" | "high";
-  autoRefresh: boolean;
-  realTimeUpdates: boolean;
-  performanceMode: boolean;
-  dataRetentionDays: number;
 }
 
-const DEFAULT_PREFERENCES: UserPreferences = {
+export const DEFAULT_PREFERENCES: UserPreferences = {
   theme: "dark",
   defaultLandingPage: "home",
-  timezone: "Asia/Kolkata",
-  currency: "INR",
-  language: "en",
-  preferredModules: ["india", "crypto"],
-  preferredTimeframe: "1d",
-  scannerRefreshInterval: 60,
-  heatmapRefreshInterval: 30,
-  defaultChartInterval: "1d",
+  scannerRefreshInterval: 120,
+  heatmapRefreshInterval: 60,
+  autoRefresh: true,
+  performanceMode: false,
   alertEmail: false,
   alertEmailAddress: null,
   alertTelegram: false,
@@ -50,62 +45,79 @@ const DEFAULT_PREFERENCES: UserPreferences = {
   alertBreakout: true,
   alertSectorMomentum: true,
   alertSensitivity: "medium",
-  autoRefresh: true,
-  realTimeUpdates: true,
-  performanceMode: false,
-  dataRetentionDays: 90,
 };
 
-function loadPreferences(): UserPreferences {
+function load(): UserPreferences {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (stored) {
-      return { ...DEFAULT_PREFERENCES, ...JSON.parse(stored) };
+      const parsed = JSON.parse(stored) as Partial<UserPreferences>;
+      // Keep only keys that still exist, so removed settings don't linger.
+      const known = Object.fromEntries(
+        Object.entries(parsed).filter(([k]) => k in DEFAULT_PREFERENCES),
+      );
+      return { ...DEFAULT_PREFERENCES, ...known };
     }
   } catch {
-    // ignore parse errors
+    // unreadable storage: fall back to defaults
   }
   return DEFAULT_PREFERENCES;
 }
 
-function savePreferences(prefs: UserPreferences): void {
+// One store for the whole app, so Settings changes apply everywhere at once.
+let current: UserPreferences = typeof localStorage === "undefined" ? DEFAULT_PREFERENCES : load();
+const listeners = new Set<() => void>();
+
+function persist(next: UserPreferences) {
+  current = next;
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
   } catch {
-    // ignore write errors
+    // storage full or blocked: keep the in-memory value
   }
+  listeners.forEach(l => l());
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
+}
+
+export function getPreferences(): UserPreferences {
+  return current;
+}
+
+/** Read preferences anywhere in the app; re-renders when they change. */
+export function usePreferenceValues(): UserPreferences {
+  return useSyncExternalStore(subscribe, getPreferences, () => DEFAULT_PREFERENCES);
 }
 
 /**
- * Hook that manages user preferences with localStorage persistence.
- * Works without a database — settings are always persisted locally.
- * Can be enhanced later to sync with server when DB is available.
+ * Polling interval for a query: the given milliseconds, or false when the
+ * user has turned auto-refresh off.
  */
+export function useLiveInterval(ms: number): number | false {
+  const { autoRefresh } = usePreferenceValues();
+  return autoRefresh ? ms : false;
+}
+
+/** Polling interval for scanner results, from Settings (false when auto-refresh is off). */
+export function useScannerInterval(): number | false {
+  const { autoRefresh, scannerRefreshInterval } = usePreferenceValues();
+  return autoRefresh ? Math.max(30, scannerRefreshInterval) * 1000 : false;
+}
+
+/** Polling interval for heatmaps, from Settings (false when auto-refresh is off). */
+export function useHeatmapInterval(): number | false {
+  const { autoRefresh, heatmapRefreshInterval } = usePreferenceValues();
+  return autoRefresh ? Math.max(30, heatmapRefreshInterval) * 1000 : false;
+}
+
 export function usePreferences() {
-  const [preferences, setPreferences] = useState<UserPreferences>(loadPreferences);
-  const [isSaving, setIsSaving] = useState(false);
-
+  const preferences = usePreferenceValues();
   const updatePreferences = useCallback((updates: Partial<UserPreferences>) => {
-    setIsSaving(true);
-    setPreferences(prev => {
-      const next = { ...prev, ...updates };
-      savePreferences(next);
-      return next;
-    });
-    // Brief delay to show saving state for UX feedback
-    setTimeout(() => setIsSaving(false), 300);
+    persist({ ...current, ...updates });
   }, []);
-
-  const resetPreferences = useCallback(() => {
-    setPreferences(DEFAULT_PREFERENCES);
-    savePreferences(DEFAULT_PREFERENCES);
-  }, []);
-
-  return {
-    preferences,
-    updatePreferences,
-    resetPreferences,
-    isSaving,
-    isLoading: false,
-  };
+  const resetPreferences = useCallback(() => persist(DEFAULT_PREFERENCES), []);
+  return { preferences, updatePreferences, resetPreferences, isSaving: false, isLoading: false };
 }

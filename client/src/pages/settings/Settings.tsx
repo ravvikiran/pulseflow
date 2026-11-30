@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import {
   Settings2, User, Bell, ScanSearch, Database, Shield, Palette,
-  ChevronRight, TrendingUp, Check, Loader2
+  ChevronRight, Check, Loader2
 } from "lucide-react";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { usePreferences } from "@/hooks/usePreferences";
@@ -11,7 +11,6 @@ import { cn } from "@/lib/utils";
 
 // Section imports
 import { GeneralSection } from "./GeneralSection";
-import { MarketPreferencesSection } from "./MarketPreferencesSection";
 import { AlertsSection } from "./AlertsSection";
 import { ScannerConfigSection } from "./ScannerConfigSection";
 import { DataPerformanceSection } from "./DataPerformanceSection";
@@ -24,17 +23,9 @@ const NAV_ITEMS = [
     id: "general",
     label: "General",
     icon: Palette,
-    description: "Theme, language, timezone",
+    description: "Theme and landing page",
     accent: "text-indigo-400",
     bg: "bg-indigo-500/10",
-  },
-  {
-    id: "market",
-    label: "Market Preferences",
-    icon: TrendingUp,
-    description: "Modules, timeframes, refresh",
-    accent: "text-emerald-400",
-    bg: "bg-emerald-500/10",
   },
   {
     id: "alerts",
@@ -56,7 +47,7 @@ const NAV_ITEMS = [
     id: "data",
     label: "Data & Performance",
     icon: Database,
-    description: "Cache, refresh, retention",
+    description: "Refresh and motion",
     accent: "text-violet-400",
     bg: "bg-violet-500/10",
   },
@@ -218,9 +209,15 @@ export default function Settings() {
         </div>
       </aside>
 
+      {/* ── Main Content ──────────────────────────────────────────────────── */}
+      {/* The app shell already provides the page-level <main>; this is its scrollable region. */}
+      <div
+        id="settings-scroll-container"
+        className="flex-1 overflow-y-auto h-full"
+      >
       {/* ── Mobile Top Nav ────────────────────────────────────────────────── */}
-      <div className="lg:hidden fixed top-0 left-0 right-0 z-40 bg-card/95 backdrop-blur border-b border-border/50 px-4 py-3">
-        <div className="flex items-center gap-2 overflow-x-auto scrollbar-none">
+      <div className="lg:hidden sticky top-0 z-30 bg-card/95 backdrop-blur border-b border-border/50 px-4 py-3">
+        <div role="group" aria-label="Settings sections" className="flex items-center gap-2 overflow-x-auto scrollbar-none">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = activeSection === item.id;
@@ -243,12 +240,6 @@ export default function Settings() {
         </div>
       </div>
 
-      {/* ── Main Content ──────────────────────────────────────────────────── */}
-      {/* The app shell already provides the page-level <main>; this is its scrollable region. */}
-      <div
-        id="settings-scroll-container"
-        className="flex-1 overflow-y-auto h-full pt-16 lg:pt-0"
-      >
         <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8 space-y-12">
           {/* Page header */}
           <div className="space-y-1">
@@ -263,10 +254,6 @@ export default function Settings() {
             <GeneralSection prefs={prefs} onUpdate={updatePrefs} isSaving={isSaving} />
           </div>
 
-          {/* ── Market Preferences ── */}
-          <div ref={(el) => { sectionRefs.current["market"] = el; }} id="section-market">
-            <MarketPreferencesSection prefs={prefs} onUpdate={updatePrefs} isSaving={isSaving} />
-          </div>
 
           {/* ── Alerts & Notifications ── */}
           <div ref={(el) => { sectionRefs.current["alerts"] = el; }} id="section-alerts">

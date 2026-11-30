@@ -1,3 +1,4 @@
+import { useScannerInterval } from "@/hooks/usePreferences";
 import { trpc } from "@/lib/trpc";
 import { useState, useMemo } from "react";
 import { cn } from "@/lib/utils";
@@ -78,12 +79,12 @@ function getMarketBadge(market: PatternResult["market"]) {
 function getSeverityConfig(severity: PatternSeverity) {
   if (severity === "bullish") return { color: "text-bull", bg: "bg-bull/10 border-bull/20", icon: TrendingUp };
   if (severity === "bearish") return { color: "text-bear", bg: "bg-bear/10 border-bear/20", icon: TrendingDown };
-  return { color: "text-[oklch(0.65_0.12_80)]", bg: "bg-[oklch(0.65_0.12_80)]/10 border-[oklch(0.65_0.12_80)]/20", icon: BarChart3 };
+  return { color: "text-warning", bg: "bg-warning/10 border-warning/20", icon: BarChart3 };
 }
 
 function getConfidenceConfig(score: number) {
   if (score >= 75) return { label: "High", color: "text-bull", bg: "bg-bull/10" };
-  if (score >= 55) return { label: "Medium", color: "text-[oklch(0.65_0.12_80)]", bg: "bg-[oklch(0.65_0.12_80)]/10" };
+  if (score >= 55) return { label: "Medium", color: "text-warning", bg: "bg-warning/10" };
   return { label: "Low", color: "text-muted-foreground", bg: "bg-muted/30" };
 }
 
@@ -228,7 +229,7 @@ function PatternStats({ patterns }: { patterns: PatternResult[] }) {
     { label: "Bullish", value: bullish, color: "text-bull" },
     { label: "Bearish", value: bearish, color: "text-bear" },
     { label: "High Confidence", value: highConf, color: "text-primary" },
-    { label: "Vol Confirmed", value: volConfirmed, color: "text-[oklch(0.65_0.12_80)]" },
+    { label: "Vol Confirmed", value: volConfirmed, color: "text-warning" },
   ];
 
   return (
@@ -263,7 +264,7 @@ export default function PatternScanner() {
 
   const { data: rawPatterns, isLoading, isError, refetch, isFetching } = trpc.global.patterns.useQuery(
     queryInput,
-    { refetchInterval: 180000 }
+    { refetchInterval: useScannerInterval() }
   );
 
   const patterns = useMemo(() => {
@@ -377,7 +378,7 @@ export default function PatternScanner() {
                   type="checkbox"
                   checked={requireVolumeConfirmation}
                   onChange={e => setRequireVolumeConfirmation(e.target.checked)}
-                  className="size-4 accent-primary"
+                  className="size-6 accent-primary"
                 />
                 <span className="text-2xs text-muted-foreground">Volume Confirmed Only</span>
               </label>
@@ -386,7 +387,7 @@ export default function PatternScanner() {
                   type="checkbox"
                   checked={filterFalseBreakouts}
                   onChange={e => setFilterFalseBreakouts(e.target.checked)}
-                  className="size-4 accent-primary"
+                  className="size-6 accent-primary"
                 />
                 <span className="text-2xs text-muted-foreground">Filter False Breakouts</span>
               </label>

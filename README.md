@@ -14,6 +14,8 @@ A real-time financial market intelligence platform providing technical analysis,
 - **Multi-market** — 50 NSE stocks, 30 crypto, 25 US stocks, 15 indices
 - **Watchlists & alerts** — Custom tracking with EMA/volume/breakout alerts
 - **Notification center** — 7 categories, severity-based routing
+- **Light, dark and system themes** — Settings > General. Also sets the landing page, auto-refresh, scanner and heatmap refresh intervals, and a performance mode that turns off animation
+- **Accessible by default** — WCAG 2.2 AA checked in CI, keyboard navigation, skip link, reduced-motion support
 
 ---
 
@@ -59,6 +61,7 @@ pnpm build      # Production build
 pnpm start      # Run production
 pnpm test       # Vitest suite
 pnpm check      # TypeScript check
+pnpm ui:audit   # Browser check of every page (axe WCAG A/AA, contrast, overflow), light + dark, desktop + phone. Run `pnpm build` first; set CHROME_PATH if Chrome is not found
 pnpm db:push    # Push DB schema (if using MySQL)
 ```
 

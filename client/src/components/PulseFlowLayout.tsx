@@ -110,7 +110,7 @@ function NavItem({
         <Icon className={cn("shrink-0 w-4 h-4", isActive && accent ? accent : "")} />
         {!collapsed && (
           <>
-            <span className={cn("text-xs font-medium truncate flex-1", isActive && accent ? accent : "")}>{label}</span>
+            <span className="text-xs font-medium truncate flex-1">{label}</span>
             {alertBadge && alertCount && alertCount > 0 ? (
               <Badge className="bg-primary/20 text-primary border-primary/30 text-2xs px-1.5 py-0 h-4">
                 {alertCount > 99 ? "99+" : alertCount}
@@ -166,7 +166,7 @@ function NavGroup({
       >
         <div className="flex items-center gap-2 min-w-0">
           {GroupIcon && <GroupIcon className={cn("w-3.5 h-3.5 shrink-0", accent ?? "text-muted-foreground")} />}
-          <span className={cn("text-2xs font-semibold uppercase tracking-wider whitespace-nowrap truncate", accent ?? "text-muted-foreground")}>
+          <span className="text-2xs font-semibold uppercase tracking-wider whitespace-nowrap truncate text-muted-foreground">
             {group}
           </span>
           {groupBadge && (
@@ -189,6 +189,8 @@ function NavGroup({
     </div>
   );
 }
+
+const SHORTCUT_HINT = typeof navigator !== "undefined" && /mac|iphone|ipad/i.test(navigator.platform || navigator.userAgent) ? "⌘K" : "Ctrl K";
 
 // ─── Layout ───────────────────────────────────────────────────────────────────
 export default function PulseFlowLayout({ children }: { children: React.ReactNode }) {
@@ -330,15 +332,15 @@ export default function PulseFlowLayout({ children }: { children: React.ReactNod
             >
               <Menu className="w-5 h-5" />
             </button>
-            <Link href="/" aria-label="PulseFlow home" className="rounded-md focus-ring">
+            <Link href="/" aria-label="PulseFlow home" className="rounded-md focus-ring lg:hidden p-2 -m-2">
               <div className="flex items-center gap-2 cursor-pointer hover:opacity-80 transition-opacity">
                 <Zap className="w-4 h-4 text-primary" />
                 <span className="text-sm font-semibold text-foreground hidden sm:block">PulseFlow</span>
               </div>
             </Link>
             {/* Market breadcrumb */}
-            <div className="hidden md:flex items-center gap-1 text-xs text-muted-foreground">
-              <span>/</span>
+            <div className="hidden md:flex items-center gap-1 text-xs text-muted-foreground lg:text-sm lg:font-medium lg:text-foreground">
+              <span className="lg:hidden">/</span>
               <span className="capitalize">
                 {location === "/" ? "Home Dashboard"
                   : location.startsWith("/india") ? "Indian Stock Market"
@@ -358,7 +360,7 @@ export default function PulseFlowLayout({ children }: { children: React.ReactNod
             >
               <Search className="w-3.5 h-3.5" />
               <span>Search...</span>
-              <kbd className="ml-2 text-2xs px-1.5 py-0.5 rounded bg-background border border-border font-mono">⌘K</kbd>
+              <kbd className="ml-2 text-2xs px-1.5 py-0.5 rounded bg-background border border-border font-mono">{SHORTCUT_HINT}</kbd>
             </button>
 
             {/* Market Pulse toggle */}
@@ -368,7 +370,7 @@ export default function PulseFlowLayout({ children }: { children: React.ReactNod
               aria-label="Toggle Market Pulse panel"
               aria-pressed={pulseOpen}
               className={cn(
-                "hidden sm:flex items-center gap-1.5 h-8 px-2.5 rounded-md border text-xs transition-all cursor-pointer focus-ring",
+                "flex items-center gap-1.5 h-8 px-2.5 rounded-md border text-xs transition-all cursor-pointer focus-ring",
                 pulseOpen
                   ? "bg-primary/10 border-primary/30 text-primary"
                   : "bg-surface-2 border-border text-muted-foreground hover:text-foreground hover:border-primary/30"

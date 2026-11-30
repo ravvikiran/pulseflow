@@ -1,3 +1,4 @@
+import { QueryErrorState } from "@/components/shared/StateView";
 import { useState, useMemo } from "react";
 import { trpc } from "@/lib/trpc";
 import { History, TrendingUp, TrendingDown, BarChart3, Activity, Calendar } from "lucide-react";
@@ -45,10 +46,11 @@ export default function Historical() {
   const [perfSymbols] = useState(PERFORMANCE_SYMBOLS);
 
   const [scanType, setScanType] = useState("ema_alignment");
-  const { data: sentimentHistory, isLoading: sentLoading } = trpc.historical.indiaSentiment.useQuery({ days: Number(sentimentDays) });
-  const { data: sectorRotation, isLoading: sectorLoading } = trpc.historical.indiaSectorRotation.useQuery({ days: 30 });
-  const { data: performance, isLoading: perfLoading } = trpc.historical.performance.useQuery({ symbols: perfSymbols, days: Number(perfDays) });
-  const { data: scannerHistory, isLoading: scannerLoading } = trpc.historical.scannerResults.useQuery({ scanType, days: 7 });
+  const utils = trpc.useUtils();
+  const { data: sentimentHistory, isLoading: sentLoading, isError: sentError } = trpc.historical.indiaSentiment.useQuery({ days: Number(sentimentDays) });
+  const { data: sectorRotation, isLoading: sectorLoading, isError: sectorError } = trpc.historical.indiaSectorRotation.useQuery({ days: 30 });
+  const { data: performance, isLoading: perfLoading, isError: perfError } = trpc.historical.performance.useQuery({ symbols: perfSymbols, days: Number(perfDays) });
+  const { data: scannerHistory, isLoading: scannerLoading, isError: scannerError } = trpc.historical.scannerResults.useQuery({ scanType, days: 7 });
 
   const sentimentChartData = useMemo(() => {
     if (!sentimentHistory) return [];
@@ -96,6 +98,9 @@ export default function Historical() {
         </p>
       </div>
 
+      {(sentError || sectorError || perfError || scannerError) && (
+        <div className="pf-card"><QueryErrorState size="sm" title="Some history couldn't be loaded" description="Panels that failed are empty. Retry to load them again." onRetry={() => utils.historical.invalidate()} /></div>
+      )}
       <Tabs defaultValue="sentiment">
         <TabsList className="bg-card border border-border h-8">
           <TabsTrigger value="sentiment" className="text-xs h-6 px-3">Market Sentiment</TabsTrigger>

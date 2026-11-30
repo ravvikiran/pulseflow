@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { StateView } from "@/components/shared/StateView";
+import { StateView, QueryErrorState } from "@/components/shared/StateView";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -293,7 +293,7 @@ export default function AlertsPage() {
   const [showCreate, setShowCreate] = useState(false);
   const utils = trpc.useUtils();
 
-  const { data: alerts, isLoading } = trpc.alerts.list.useQuery(undefined, { enabled: isAuthenticated });
+  const { data: alerts, isLoading, isError } = trpc.alerts.list.useQuery(undefined, { enabled: isAuthenticated });
   const { data: history, isLoading: historyLoading } = trpc.alerts.history.useQuery({ limit: 50 }, { enabled: isAuthenticated });
   const markReadMutation = trpc.alerts.markRead.useMutation({
     onSuccess: () => { utils.alerts.unreadCount.invalidate(); utils.alerts.history.invalidate(); },
@@ -365,7 +365,9 @@ export default function AlertsPage() {
         </TabsList>
 
         <TabsContent value="active" className="mt-4 space-y-3">
-          {isLoading ? (
+          {isError && !alerts ? (
+            <div className="pf-card"><QueryErrorState size="sm" title="Couldn't load your alerts" onRetry={() => utils.alerts.list.invalidate()} /></div>
+          ) : isLoading ? (
             [...Array(3)].map((_, i) => <Skeleton key={i} className="h-24 rounded-lg" />)
           ) : activeAlerts.length === 0 ? (
             <StateView

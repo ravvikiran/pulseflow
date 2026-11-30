@@ -1,3 +1,4 @@
+import { useLiveInterval } from "@/hooks/usePreferences";
 import { useState, useMemo } from "react";
 import { trpc } from "@/lib/trpc";
 import { Link, useRoute, useLocation } from "wouter";
@@ -22,6 +23,15 @@ import {
 function fmt(n: number | null | undefined, d = 2) {
   if (n == null) return "—";
   return Number(n).toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d });
+}
+// Price with the asset's own currency symbol (INR uses lakh/crore grouping).
+function money(n: number | null | undefined, currency?: string | null) {
+  if (n == null) return "—";
+  const max = Math.abs(n) >= 1 ? 2 : Math.abs(n) >= 0.01 ? 4 : 8; // sub-dollar coins need more decimals
+  const min = Math.min(2, max);
+  if (currency === "INR") return `₹${Number(n).toLocaleString("en-IN", { minimumFractionDigits: min, maximumFractionDigits: max })}`;
+  if (currency === "USD") return `$${Number(n).toLocaleString("en-US", { minimumFractionDigits: min, maximumFractionDigits: max })}`;
+  return fmt(n);
 }
 function fmtPct(n: number | null | undefined) {
   if (n == null) return "—";
@@ -68,7 +78,7 @@ function AssetDetail({ symbol }: { symbol: string }) {
   const [compareSymbols, setCompareSymbols] = useState<string[]>([]);
   const [showCompare, setShowCompare] = useState(false);
 
-  const { data: asset, isLoading, error: detailError } = trpc.assets.detail.useQuery({ symbol }, { refetchInterval: 30000, retry: 1 });
+  const { data: asset, isLoading, error: detailError } = trpc.assets.detail.useQuery({ symbol }, { refetchInterval: useLiveInterval(30000), retry: 1 });
   const { data: compareData } = trpc.assets.compare.useQuery(
     { symbols: [symbol, ...compareSymbols] },
     { enabled: compareSymbols.length > 0 }
@@ -152,7 +162,7 @@ function AssetDetail({ symbol }: { symbol: string }) {
       {/* Price Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3">
         {[
-          { label: "Price", value: fmt(Number(asset.price)), highlight: true },
+          { label: "Price", value: money(Number(asset.price), (asset as { currency?: string }).currency), highlight: true },
           { label: "Open", value: fmt(Number(asset.open)) },
           { label: "High", value: fmt(Number(asset.high)) },
           { label: "Low", value: fmt(Number(asset.low)) },
@@ -346,13 +356,13 @@ function AssetList() {
   // Use search query when user is typing, otherwise use the list endpoint
   const { data: searchResults, isLoading: searchLoading } = trpc.assets.search.useQuery(
     { query: search },
-    { enabled: search.length >= 2, refetchInterval: 30000 }
+    { enabled: search.length >= 2, refetchInterval: useLiveInterval(30000) }
   );
 
   const marketFilter = assetType === "All" ? "all" : assetType === "Crypto" ? "crypto" : assetType === "US" ? "us" : "india";
   const { data: listResults, isLoading: listLoading } = trpc.assets.list.useQuery(
     { market: marketFilter as any, sector: sector !== "All" ? sector : undefined },
-    { enabled: search.length < 2, refetchInterval: 30000 }
+    { enabled: search.length < 2, refetchInterval: useLiveInterval(30000) }
   );
 
   const isLoading = search.length >= 2 ? searchLoading : listLoading;
@@ -432,7 +442,7 @@ function AssetList() {
                   </div>
                   <div className="text-xs font-bold text-foreground">{asset.symbol}</div>
                   <div className="text-2xs text-muted-foreground truncate">{asset.name}</div>
-                  <div className="text-sm font-bold tabular-nums text-foreground mt-1">{fmt(Number(asset.price))}</div>
+                  <div className="text-sm font-bold tabular-nums text-foreground mt-1">{money(Number(asset.price), (asset as { currency?: string }).currency)}</div>
                   <div className="text-3xs text-muted-foreground mt-0.5">Vol: {fmtVol(Number(asset.volume))}</div>
                 </div>
               </Link>
@@ -463,7 +473,7 @@ function AssetList() {
                       <div className="text-2xs text-muted-foreground truncate max-w-[100px]">{asset.name}</div>
                     </div>
                   </div>
-                  <div className="col-span-2 text-xs font-semibold tabular-nums text-foreground">{fmt(Number(asset.price))}</div>
+                  <div className="col-span-2 text-xs font-semibold tabular-nums text-foreground">{money(Number(asset.price), (asset as { currency?: string }).currency)}</div>
                   <div className={cn("col-span-2 text-xs font-bold tabular-nums", change >= 0 ? "text-bull" : "text-bear")}>
                     {fmtPct(change)}
                   </div>

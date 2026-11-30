@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useLocation } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, Bookmark } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogFooter,
@@ -65,7 +65,8 @@ export function SaveTradeButton({ result, defaultMarket = "india", defaultExchan
     <>
       {variant === "button" ? (
         <Button size="sm" variant="outline" className="h-7 text-xs gap-1.5" onClick={handleSave} disabled={saveMutation.isPending}>
-          📌 {saveMutation.isPending ? "Saving..." : "Save Trade"}
+          <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
+          {saveMutation.isPending ? "Saving..." : "Save Trade"}
         </Button>
       ) : (
         <button
@@ -73,7 +74,8 @@ export function SaveTradeButton({ result, defaultMarket = "india", defaultExchan
           disabled={saveMutation.isPending}
           className="text-3xs px-2 py-0.5 min-h-6 inline-flex items-center whitespace-nowrap shrink-0 rounded bg-primary/10 text-primary hover:bg-primary/20 font-medium transition-colors focus-ring disabled:opacity-50"
         >
-          {saveMutation.isPending ? "Saving..." : "📌 Save Trade"}
+          <Bookmark className="h-3 w-3 mr-1" aria-hidden="true" />
+          {saveMutation.isPending ? "Saving..." : "Save Trade"}
         </button>
       )}
 

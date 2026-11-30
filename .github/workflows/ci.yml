@@ -38,6 +38,11 @@ jobs:
       - name: Build
         run: pnpm build
 
+      - name: UI audit (accessibility, contrast, overflow; light and dark)
+        # Needs the built app. Uses the Chrome that ships on the runner.
+        run: pnpm ui:audit
+        env:
+          CHROME_PATH: /usr/bin/google-chrome-stable
       - name: Audit production dependencies
         run: pnpm audit --prod --audit-level=high
         continue-on-error: true

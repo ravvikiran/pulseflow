@@ -1,3 +1,4 @@
+import { QueryErrorState } from "@/components/shared/StateView";
 import React, { useState } from "react";
 import { trpc } from "@/lib/trpc";
 import { useAuth } from "@/_core/hooks/useAuth";
@@ -28,7 +29,7 @@ const CATEGORIES: { value: NotificationCategory | "all"; label: string; icon: Re
   { value: "sector_momentum", label: "Sector Momentum", icon: <Zap className="w-3.5 h-3.5 text-purple-400" /> },
   { value: "pattern_detected", label: "Patterns", icon: <TrendingUp className="w-3.5 h-3.5 text-cyan-400" /> },
   { value: "alert_triggered", label: "Alert Triggered", icon: <AlertTriangle className="w-3.5 h-3.5 text-orange-400" /> },
-  { value: "system", label: "System", icon: <Settings className="w-3.5 h-3.5 text-slate-400" /> },
+  { value: "system", label: "System", icon: <Settings className="w-3.5 h-3.5 text-muted-foreground" /> },
 ];
 
 const SEVERITY_COLORS = {
@@ -59,7 +60,7 @@ function NotificationStats({ notifications }: { notifications: NotificationItem[
       ].map(stat => (
         <div key={stat.label} className={cn("rounded-lg border p-3", stat.bg)}>
           <div className={cn("text-2xl font-bold font-mono", stat.color)}>{stat.value}</div>
-          <div className="text-xs text-slate-400 mt-0.5">{stat.label}</div>
+          <div className="text-xs text-muted-foreground mt-0.5">{stat.label}</div>
         </div>
       ))}
     </div>
@@ -77,7 +78,7 @@ export default function Notifications() {
   const [showUnreadOnly, setShowUnreadOnly] = useState(false);
   const [search, setSearch] = useState("");
 
-  const { data, isLoading, refetch } = trpc.notifications.list.useQuery(
+  const { data, isLoading, isError, refetch } = trpc.notifications.list.useQuery(
     {
       limit: 100,
       unreadOnly: showUnreadOnly,
@@ -115,9 +116,9 @@ export default function Notifications() {
   if (!isAuthenticated) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] text-center px-4">
-        <Bell className="w-12 h-12 text-slate-400 mb-4" />
-        <h2 className="text-xl font-semibold text-white mb-2">Sign In Required</h2>
-        <p className="text-slate-400 mb-6 max-w-sm">
+        <Bell className="w-12 h-12 text-muted-foreground mb-4" />
+        <h2 className="text-xl font-semibold text-foreground mb-2">Sign In Required</h2>
+        <p className="text-muted-foreground mb-6 max-w-sm">
           Sign in to view your personalized market notifications and alerts.
         </p>
         <a href={getLoginUrl()}>
@@ -150,14 +151,14 @@ export default function Notifications() {
             <div className="w-8 h-8 rounded-lg bg-blue-500/20 border border-blue-500/30 flex items-center justify-center">
               <BellRing className="w-4 h-4 text-blue-400" />
             </div>
-            <h1 className="text-xl font-bold text-white">Notifications</h1>
+            <h1 className="text-xl font-bold text-foreground">Notifications</h1>
             {unreadCount > 0 && (
               <Badge className="bg-blue-500/20 text-blue-400 border-blue-500/30">
                 {unreadCount} unread
               </Badge>
             )}
           </div>
-          <p className="text-sm text-slate-400">
+          <p className="text-sm text-muted-foreground">
             Market alerts, breakouts, pattern detections, and system updates
           </p>
         </div>
@@ -166,7 +167,7 @@ export default function Notifications() {
             variant="outline"
             size="sm"
             onClick={() => refetch()}
-            className="h-8 text-xs border-slate-700 text-slate-400 hover:text-white"
+            className="h-8 text-xs border-border text-muted-foreground hover:text-foreground"
           >
             <RefreshCw className="w-3 h-3 mr-1" />
             Refresh
@@ -176,7 +177,7 @@ export default function Notifications() {
               variant="outline"
               size="sm"
               onClick={() => markAllRead.mutate()}
-              className="h-8 text-xs border-slate-700 text-slate-400 hover:text-white"
+              className="h-8 text-xs border-border text-muted-foreground hover:text-foreground"
             >
               <CheckCheck className="w-3 h-3 mr-1" />
               Mark All Read
@@ -186,7 +187,7 @@ export default function Notifications() {
             variant="outline"
             size="sm"
             onClick={() => clearRead.mutate()}
-            className="h-8 text-xs border-slate-700 text-red-400 hover:text-red-300"
+            className="h-8 text-xs border-border text-red-400 hover:text-red-300"
           >
             <Trash2 className="w-3 h-3 mr-1" />
             Clear Read
@@ -201,26 +202,26 @@ export default function Notifications() {
       <div className="flex flex-wrap items-center gap-3 mb-4">
         {/* Search */}
         <div className="relative flex-1 min-w-[200px]">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
           <Input
             value={search}
             onChange={e => setSearch(e.target.value)}
             placeholder="Search notifications..."
-            className="pl-8 h-8 text-xs bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500"
+            className="pl-8 h-8 text-xs bg-muted border-border text-foreground placeholder:text-muted-foreground"
           />
         </div>
 
         {/* Domain filter */}
         <Select value={activeDomain} onValueChange={v => setActiveDomain(v as any)}>
-          <SelectTrigger aria-label="Filter by market" className="h-8 text-xs w-36 bg-slate-800/50 border-slate-700 text-slate-300">
+          <SelectTrigger aria-label="Filter by market" className="h-8 text-xs w-36 bg-muted border-border text-muted-foreground">
             <SelectValue placeholder="All Markets" />
           </SelectTrigger>
-          <SelectContent className="bg-slate-900 border-slate-700">
-            <SelectItem value="all" className="text-xs text-slate-300">All Markets</SelectItem>
-            <SelectItem value="india" className="text-xs text-emerald-400">🇮🇳 India (NSE)</SelectItem>
+          <SelectContent>
+            <SelectItem value="all" className="text-xs text-muted-foreground">All Markets</SelectItem>
+            <SelectItem value="india" className="text-xs text-emerald-400">India (NSE)</SelectItem>
             <SelectItem value="crypto" className="text-xs text-amber-400">₿ Crypto</SelectItem>
-            <SelectItem value="us" className="text-xs text-blue-400">🇺🇸 US Market</SelectItem>
-            <SelectItem value="global" className="text-xs text-slate-400">🌐 Global</SelectItem>
+            <SelectItem value="us" className="text-xs text-blue-400">US Market</SelectItem>
+            <SelectItem value="global" className="text-xs text-muted-foreground">Global</SelectItem>
           </SelectContent>
         </Select>
 
@@ -231,7 +232,7 @@ export default function Notifications() {
             "h-8 px-3 text-xs rounded-md border transition-colors",
             showUnreadOnly
               ? "bg-blue-500/20 border-blue-500/30 text-blue-400"
-              : "bg-slate-800/50 border-slate-700 text-slate-400 hover:text-white"
+              : "bg-muted border-border text-muted-foreground hover:text-foreground"
           )}
         >
           Unread Only
@@ -247,8 +248,8 @@ export default function Notifications() {
             className={cn(
               "flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-all",
               activeCategory === cat.value
-                ? "bg-slate-700 text-white"
-                : "text-slate-400 hover:text-white hover:bg-slate-800"
+                ? "bg-secondary text-foreground"
+                : "text-muted-foreground hover:text-foreground hover:bg-accent"
             )}
           >
             {cat.icon}
@@ -258,21 +259,23 @@ export default function Notifications() {
       </div>
 
       {/* Notification List */}
-      {isLoading ? (
+      {isError && !data ? (
+        <div className="pf-card"><QueryErrorState size="sm" title="Couldn't load notifications" onRetry={() => refetch()} /></div>
+      ) : isLoading ? (
         <div className="space-y-2">
           {[...Array(5)].map((_, i) => (
-            <div key={i} className="h-16 bg-slate-800/40 rounded-lg animate-pulse" />
+            <div key={i} className="h-16 bg-muted/60 rounded-lg animate-pulse" />
           ))}
         </div>
       ) : filtered.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-16 text-center">
-          <Bell className="w-10 h-10 text-slate-400 mb-3" />
-          <p className="text-slate-400 font-medium">No notifications found</p>
-          <p className="text-slate-400 text-sm mt-1">
+          <Bell className="w-10 h-10 text-muted-foreground mb-3" />
+          <p className="text-muted-foreground font-medium">No notifications found</p>
+          <p className="text-muted-foreground text-sm mt-1">
             {search ? "Try adjusting your search or filters" : "You're all caught up!"}
           </p>
           {notifications.length === 0 && (
-            <p className="text-slate-400 text-xs mt-3 max-w-sm">
+            <p className="text-muted-foreground text-xs mt-3 max-w-sm">
               Notifications appear here when one of your alerts triggers. Create alerts on the Alerts page.
             </p>
           )}
@@ -282,7 +285,7 @@ export default function Notifications() {
           {/* Unread section */}
           {filtered.filter(n => !n.isRead).length > 0 && (
             <>
-              <div className="text-2xs font-semibold uppercase tracking-widest text-slate-400 px-1 pt-2 pb-1">
+              <div className="text-2xs font-semibold uppercase tracking-widest text-muted-foreground px-1 pt-2 pb-1">
                 Unread ({filtered.filter(n => !n.isRead).length})
               </div>
               {filtered.filter(n => !n.isRead).map(n => (
@@ -299,7 +302,7 @@ export default function Notifications() {
           {/* Read section */}
           {!showUnreadOnly && filtered.filter(n => n.isRead).length > 0 && (
             <>
-              <div className="text-2xs font-semibold uppercase tracking-widest text-slate-400 px-1 pt-4 pb-1">
+              <div className="text-2xs font-semibold uppercase tracking-widest text-muted-foreground px-1 pt-4 pb-1">
                 Read ({filtered.filter(n => n.isRead).length})
               </div>
               {filtered.filter(n => n.isRead).map(n => (

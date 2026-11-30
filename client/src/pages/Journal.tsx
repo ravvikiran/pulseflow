@@ -1,7 +1,8 @@
+import { QueryErrorState } from "@/components/shared/StateView";
 import { useState } from "react";
 import { trpc } from "@/lib/trpc";
 import { cn } from "@/lib/utils";
-import { BookOpen, Trash2, RefreshCw, History, MessageSquareX } from "lucide-react";
+import { BookOpen, Trash2, RefreshCw, History, MessageSquareX, Target, OctagonX, Circle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -22,7 +23,7 @@ export default function Journal() {
   const [marketFilter, setMarketFilter] = useState<"all" | "india" | "crypto" | "us" | "commodities">("all");
   const utils = trpc.useUtils();
 
-  const { data: allTrades, isLoading } = trpc.journal.all.useQuery(undefined, { refetchInterval: 60000 });
+  const { data: allTrades, isLoading, isError } = trpc.journal.all.useQuery(undefined, { refetchInterval: 60000 });
   const { data: stats } = trpc.journal.stats.useQuery();
   const checkMutation = trpc.journal.checkPrices.useMutation({
     onSuccess: (result) => {
@@ -30,7 +31,7 @@ export default function Journal() {
       utils.journal.stats.invalidate();
       if (result.updated > 0) {
         toast.success(`${result.updated} trade(s) auto-closed`, {
-          description: result.results.map(r => `${r.symbol}: ${r.status === "target_hit" ? "🎯 Target" : "🛑 SL"}`).join(", "),
+          description: result.results.map(r => `${r.symbol}: ${r.status === "target_hit" ? "Target" : "SL"}`).join(", "),
         });
       } else {
         toast.info("All trades within range — no changes");
@@ -153,10 +154,10 @@ export default function Journal() {
         <div className="flex gap-1 bg-muted/50 p-0.5 rounded-lg">
           {[
             { id: "all" as const, label: "All" },
-            { id: "india" as const, label: "🇮🇳 India" },
+            { id: "india" as const, label: "India" },
             { id: "crypto" as const, label: "₿ Crypto" },
-            { id: "us" as const, label: "🇺🇸 US" },
-            { id: "commodities" as const, label: "🏆 Commodities" },
+            { id: "us" as const, label: "US" },
+            { id: "commodities" as const, label: "Commodities" },
           ].map(m => (
             <button key={m.id} onClick={() => setMarketFilter(m.id)}
               aria-pressed={marketFilter === m.id}
@@ -180,7 +181,9 @@ export default function Journal() {
       </div>
 
       {/* Trade List */}
-      {isLoading ? (
+      {isError && !allTrades ? (
+        <div className="pf-card"><QueryErrorState size="sm" title="Couldn't load your journal" onRetry={() => utils.journal.all.invalidate()} /></div>
+      ) : isLoading ? (
         <div className="space-y-2">
           {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-28 w-full rounded-lg" />)}
         </div>
@@ -221,9 +224,9 @@ export default function Journal() {
                       trade.status === "sl_hit" ? "border-bear/40 text-bear" :
                       trade.status === "open" ? "border-blue-400/40 text-blue-400" : "border-muted-foreground/40"
                     )}>
-                      {trade.status === "target_hit" ? "🎯 Target Hit" :
-                       trade.status === "sl_hit" ? "🛑 SL Hit" :
-                       trade.status === "open" ? "● Open" : "Closed"}
+                      {trade.status === "target_hit" ? <span className="inline-flex items-center gap-1"><Target className="h-3 w-3" aria-hidden="true" />Target Hit</span> :
+                       trade.status === "sl_hit" ? <span className="inline-flex items-center gap-1"><OctagonX className="h-3 w-3" aria-hidden="true" />SL Hit</span> :
+                       trade.status === "open" ? <span className="inline-flex items-center gap-1"><Circle className="h-2 w-2 fill-current" aria-hidden="true" />Open</span> : "Closed"}
                     </Badge>
                   </div>
                 </div>
@@ -306,7 +309,7 @@ function CloseTradeButton({ trade }: { trade: any }) {
         onClick={() => setShowInput(true)}
         className="text-3xs px-2.5 py-1 rounded border border-amber-500/30 text-amber-400 hover:bg-amber-500/10 font-medium transition-colors"
       >
-        ✋ Close Trade
+        Close Trade
       </button>
     );
   }
@@ -340,10 +343,10 @@ function FeedbackSection({ trade }: { trade: any }) {
   });
 
   const feedbackOptions = [
-    { value: "good_signal", label: "✅ Good Signal", desc: "Scanner was right" },
-    { value: "bad_signal", label: "❌ Bad Signal", desc: "Should not have triggered" },
-    { value: "early_exit", label: "⏰ Early Exit", desc: "Hit SL but stock recovered" },
-    { value: "late_entry", label: "🐌 Late Entry", desc: "Signal came too late" },
+    { value: "good_signal", label: "Good Signal", desc: "Scanner was right" },
+    { value: "bad_signal", label: "Bad Signal", desc: "Should not have triggered" },
+    { value: "early_exit", label: "Early Exit", desc: "Hit SL but stock recovered" },
+    { value: "late_entry", label: "Late Entry", desc: "Signal came too late" },
   ];
 
   if (trade.feedback) {

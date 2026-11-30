@@ -1,3 +1,4 @@
+import { useLiveInterval } from "@/hooks/usePreferences";
 import { trpc } from "@/lib/trpc";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
@@ -96,7 +97,7 @@ function FiiDiiWidget({ date, fii, dii }: { date: string | null; fii: Flow; dii:
               formatter={(v) => [fmtCrore(Number(v)), ""]}
             />
             <Bar dataKey="Buy" fill="var(--color-bull)" radius={[2, 2, 0, 0]} />
-            <Bar dataKey="Sell" fill="var(--color-bear)" radius={[2, 2, 0, 0]} />
+            <Bar dataKey="Sell" fill="var(--color-bear-fill)" radius={[2, 2, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
       </div>
@@ -114,7 +115,6 @@ function MarketBreadthWidget({ breadth }: { breadth: { advancing: number; declin
       <div className="flex items-center gap-2">
         <Activity className="w-4 h-4 text-primary" />
         <span className="text-sm font-semibold text-foreground">Market Breadth</span>
-        <Badge variant="outline" className="text-3xs ml-auto">NSE Only</Badge>
       </div>
 
       {/* A/D bar */}
@@ -132,21 +132,6 @@ function MarketBreadthWidget({ breadth }: { breadth: { advancing: number; declin
           <span>{decPct.toFixed(1)}%</span>
         </div>
       </div>
-
-      {/* Stats grid */}
-      <div className="grid grid-cols-2 gap-2">
-        {[
-          { label: "A/D Ratio", value: breadth.adRatio.toFixed(2), positive: breadth.adRatio >= 1 },
-          { label: "Near 52W Highs", value: breadth.nearHighs != null ? String(breadth.nearHighs) : "—", positive: true },
-          { label: "Near 52W Lows", value: breadth.nearLows != null ? String(breadth.nearLows) : "—", positive: false },
-          { label: "India VIX", value: breadth.vix != null ? breadth.vix.toFixed(2) : "—", positive: breadth.vix != null && breadth.vix < 20 },
-        ].map(({ label, value, positive }) => (
-          <div key={label} className="bg-surface-2 rounded p-2">
-            <div className="text-3xs text-muted-foreground uppercase tracking-wider">{label}</div>
-            <div className={cn("text-sm font-bold tabular-nums font-mono mt-0.5", positive ? "text-bull" : "text-bear")}>{value}</div>
-          </div>
-        ))}
-      </div>
     </div>
   );
 }
@@ -158,7 +143,6 @@ function IndiaIndicesWidget({ indices }: { indices: Array<{ symbol: string; name
       <div className="px-4 py-3 border-b border-border flex items-center gap-2">
         <BarChart3 className="w-4 h-4 text-primary" />
         <span className="text-sm font-semibold text-foreground">Indian Indices</span>
-        <Badge variant="outline" className="text-3xs ml-auto">NSE Only</Badge>
       </div>
       <div className="divide-y divide-border/50">
         {indices.map((idx) => {
@@ -192,7 +176,7 @@ function IndiaIndicesWidget({ indices }: { indices: Array<{ symbol: string; name
 export default function IndiaDashboard() {
   const [selectedSector, setSelectedSector] = useState<string | null>(null);
   const { data, isLoading, isError, refetch, isFetching } = trpc.india.dashboard.useQuery(undefined, {
-    refetchInterval: 60000,
+    refetchInterval: useLiveInterval(60000),
   });
 
   const sentiment = data?.sentiment;
@@ -315,7 +299,6 @@ export default function IndiaDashboard() {
             <span className="text-sm font-semibold text-foreground">NSE Sector Heatmap</span>
           </div>
           <div className="flex items-center gap-2">
-            <Badge variant="outline" className="text-3xs">NSE Only</Badge>
             <Link href="/india/sectors">
               <Button variant="ghost" size="sm" className="h-6 text-2xs text-primary gap-1">
                 Full Analysis <ArrowUpRight className="w-3 h-3" />

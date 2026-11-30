@@ -1,9 +1,10 @@
+import { useLiveInterval } from "@/hooks/usePreferences";
 import { useMarketStatus, MARKET_LABEL, SESSION_TEXT, type MarketKey } from "@/hooks/useMarketStatus";
 import { trpc } from "@/lib/trpc";
 import { Link } from "wouter";
 import { cn } from "@/lib/utils";
 import {
-  TrendingUp, TrendingDown, Activity, Bitcoin, BarChart3,
+  TrendingUp, TrendingDown, Bitcoin,
   Globe, ArrowRight, Zap, RefreshCw, AlertCircle, Flag, DollarSign,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -155,23 +156,41 @@ function MarketDomainCard({
   );
 }
 
-// ─── Quick Nav Tile ───────────────────────────────────────────────────────────
-function QuickNavTile({ href, icon, label, description, accentClass }: {
-  href: string; icon: React.ReactNode; label: string; description: string; accentClass: string;
-}) {
+// ─── Biggest moves strip ──────────────────────────────────────────────────────
+type Mover = { symbol: string; changePercent: number; market: string };
+
+function BiggestMoves({ movers, isLoading }: { movers: Mover[]; isLoading: boolean }) {
   return (
-    <Link href={href}>
-      <div className="pf-card-hover p-3 flex items-center gap-3 cursor-pointer group">
-        <div className={cn("w-8 h-8 rounded flex items-center justify-center shrink-0", accentClass)}>
-          {icon}
+    <section aria-labelledby="biggest-moves-heading">
+      <h2 id="biggest-moves-heading" className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
+        <Zap className="w-4 h-4 text-primary" aria-hidden="true" />
+        Biggest moves now
+        <span className="text-2xs text-muted-foreground font-normal">change vs previous close, all markets</span>
+      </h2>
+      {isLoading ? (
+        <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2">
+          {[0, 1, 2, 3, 4, 5].map(i => <Skeleton key={i} className="h-14 w-full" />)}
         </div>
-        <div className="min-w-0">
-          <div className="text-xs font-semibold text-foreground group-hover:text-primary transition-colors">{label}</div>
-          <div className="text-2xs text-muted-foreground truncate">{description}</div>
-        </div>
-        <ArrowRight className="w-3.5 h-3.5 text-muted-foreground ml-auto shrink-0 group-hover:text-primary transition-colors" />
-      </div>
-    </Link>
+      ) : movers.length === 0 ? (
+        <div className="pf-card p-4 text-xs text-muted-foreground">No price data is available right now.</div>
+      ) : (
+        <ul className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2">
+          {movers.map(m => (
+            <li key={m.symbol}>
+              <Link href={`/assets/${m.symbol}`} className="pf-card-hover p-3 flex items-center justify-between gap-2 group focus-ring rounded-md">
+                <span className="min-w-0">
+                  <span className="block text-xs font-semibold text-foreground truncate group-hover:text-primary transition-colors">{m.symbol}</span>
+                  <span className="block text-2xs text-muted-foreground">{m.market}</span>
+                </span>
+                <span className={cn("text-xs font-semibold tabular-nums shrink-0", m.changePercent >= 0 ? "text-bull" : "text-bear")}>
+                  {m.changePercent >= 0 ? "+" : ""}{m.changePercent.toFixed(2)}%
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 
@@ -186,13 +205,23 @@ export default function HomeDashboard() {
       badgeClass: s?.state === "open" ? openClass : "bg-muted text-muted-foreground",
     };
   };
-  const indiaBadge = statusBadge("india", "bg-[oklch(0.65_0.20_40/0.15)] text-[oklch(0.74_0.15_45)]");
-  const cryptoBadge = statusBadge("crypto", "bg-[oklch(0.60_0.22_290/0.15)] text-[oklch(0.74_0.15_290)]");
+  const indiaBadge = statusBadge("india", "bg-[oklch(0.65_0.20_40/0.15)] text-india");
+  const cryptoBadge = statusBadge("crypto", "bg-[oklch(0.60_0.22_290/0.15)] text-crypto");
   const usBadge = statusBadge("us", "bg-primary/10 text-primary");
 
   const { data: overview, isLoading, isError, refetch, isFetching } = trpc.global.overview.useQuery(undefined, {
-    refetchInterval: 60000,
+    refetchInterval: useLiveInterval(60000),
   });
+
+  const biggestMoves: Mover[] = overview
+    ? ([
+        ...[...overview.india.topGainers, ...overview.india.topLosers].map(x => ({ symbol: x.symbol, changePercent: x.changePercent, market: "India" })),
+        ...[...overview.crypto.topGainers, ...overview.crypto.topLosers].map(x => ({ symbol: x.symbol, changePercent: x.changePercent, market: "Crypto" })),
+        ...[...overview.us.topGainers, ...overview.us.topLosers].map(x => ({ symbol: x.symbol, changePercent: x.changePercent, market: "US" })),
+      ] as Mover[])
+        .sort((p, q) => Math.abs(q.changePercent) - Math.abs(p.changePercent))
+        .slice(0, 6)
+    : [];
 
   return (
     <div className="p-4 md:p-6 space-y-6 animate-[fade-up_0.3s_ease-out]">
@@ -278,39 +307,13 @@ export default function HomeDashboard() {
         />
       </div>
 
-      {/* Quick Navigation */}
-      <div>
-        <h2 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
-          <Zap className="w-4 h-4 text-primary" />
-          Quick Navigation
-        </h2>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-2 stagger-children">
-          <QuickNavTile href="/india" icon={<BarChart3 className="w-4 h-4 text-[oklch(0.74_0.15_45)]" />}
-            label="India Dashboard" description="NSE overview & breadth"
-            accentClass="bg-[oklch(0.65_0.20_40/0.12)]" />
-          <QuickNavTile href="/india/sectors" icon={<Activity className="w-4 h-4 text-[oklch(0.74_0.15_45)]" />}
-            label="Sector Rotation" description="NSE sector rankings"
-            accentClass="bg-[oklch(0.65_0.20_40/0.12)]" />
-          <QuickNavTile href="/india/scanner" icon={<Zap className="w-4 h-4 text-[oklch(0.74_0.15_45)]" />}
-            label="NSE Scanner" description="EMA, breakout, volume"
-            accentClass="bg-[oklch(0.65_0.20_40/0.12)]" />
-          <QuickNavTile href="/crypto" icon={<Bitcoin className="w-4 h-4 text-[oklch(0.74_0.15_290)]" />}
-            label="Crypto Dashboard" description="BTC dominance & Fear/Greed"
-            accentClass="bg-[oklch(0.60_0.22_290/0.12)]" />
-          <QuickNavTile href="/crypto/scanner" icon={<Zap className="w-4 h-4 text-[oklch(0.74_0.15_290)]" />}
-            label="Crypto Scanner" description="Volume spikes & breakouts"
-            accentClass="bg-[oklch(0.60_0.22_290/0.12)]" />
-          <QuickNavTile href="/us" icon={<Globe className="w-4 h-4 text-primary" />}
-            label="US Market" description="S&P 500 & NASDAQ"
-            accentClass="bg-primary/10" />
-        </div>
-      </div>
+      <BiggestMoves movers={biggestMoves} isLoading={isLoading} />
 
       {/* Global Movers — side by side India and Crypto */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="space-y-3">
           <h2 className="text-sm font-semibold text-foreground flex items-center gap-2">
-            <Flag className="w-4 h-4 text-[oklch(0.74_0.15_45)]" />
+            <Flag className="w-4 h-4 text-india" />
             India Top Gainers
             <span className="text-2xs text-muted-foreground font-normal">(NSE only)</span>
           </h2>
@@ -329,7 +332,7 @@ export default function HomeDashboard() {
         </div>
         <div className="space-y-3">
           <h2 className="text-sm font-semibold text-foreground flex items-center gap-2">
-            <Bitcoin className="w-4 h-4 text-[oklch(0.74_0.15_290)]" />
+            <Bitcoin className="w-4 h-4 text-crypto" />
             Crypto Top Gainers
             <span className="text-2xs text-muted-foreground font-normal">(Crypto only)</span>
           </h2>

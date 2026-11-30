@@ -22,13 +22,13 @@ function formatFlow(value: number, unit: "cr" | "musd"): string {
 }
 
 function getHeatColor(change: number): string {
-  if (change > 3) return "bg-[oklch(0.68_0.18_155/0.5)] text-[oklch(0.90_0.10_155)]";
-  if (change > 1.5) return "bg-[oklch(0.68_0.18_155/0.3)] text-[oklch(0.85_0.12_155)]";
-  if (change > 0.5) return "bg-[oklch(0.68_0.18_155/0.15)] text-[oklch(0.80_0.10_155)]";
-  if (change > -0.5) return "bg-[oklch(0.60_0.04_250/0.15)] text-[oklch(0.65_0.12_80)]";
-  if (change > -1.5) return "bg-[oklch(0.58_0.22_25/0.15)] text-[oklch(0.80_0.10_25)]";
-  if (change > -3) return "bg-[oklch(0.58_0.22_25/0.3)] text-[oklch(0.85_0.12_25)]";
-  return "bg-[oklch(0.58_0.22_25/0.5)] text-[oklch(0.90_0.10_25)]";
+  if (change > 3) return "bg-[oklch(0.68_0.18_155/0.5)] text-heat-bull";
+  if (change > 1.5) return "bg-[oklch(0.68_0.18_155/0.3)] text-heat-bull";
+  if (change > 0.5) return "bg-[oklch(0.68_0.18_155/0.15)] text-heat-bull";
+  if (change > -0.5) return "bg-[oklch(0.60_0.04_250/0.15)] text-heat-flat";
+  if (change > -1.5) return "bg-[oklch(0.58_0.22_25/0.15)] text-heat-bear";
+  if (change > -3) return "bg-[oklch(0.58_0.22_25/0.3)] text-heat-bear";
+  return "bg-[oklch(0.58_0.22_25/0.5)] text-heat-bear";
 }
 
 function getSectorShortName(sector: string): string {

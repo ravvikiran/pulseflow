@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+import { useLiveInterval } from "@/hooks/usePreferences";
 import { motion, AnimatePresence } from "framer-motion";
 import { trpc } from "@/lib/trpc";
 import { cn } from "@/lib/utils";
@@ -34,31 +36,27 @@ export function MarketPulsePanel({ isOpen, onToggle }: { isOpen: boolean; onTogg
   // Real signals from the server: big movers plus live volume-spike and 52-week-high scans.
   const { data, isLoading, isError } = trpc.global.pulse.useQuery(undefined, {
     enabled: isOpen,
-    refetchInterval: 60_000,
+    refetchInterval: useLiveInterval(60_000),
     staleTime: 30_000,
   });
   const events = data ?? [];
 
+  // Escape closes the panel.
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onToggle(); };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [isOpen, onToggle]);
+
   return (
     <>
-      {/* Toggle button (always visible) */}
-      <button
-        onClick={onToggle}
-        className={cn(
-          "fixed right-0 top-1/2 -translate-y-1/2 z-40 w-6 h-16 rounded-l-md border border-r-0 border-border bg-card flex items-center justify-center hover:bg-accent transition-colors focus-ring",
-          isOpen && "hidden"
-        )}
-        title="Open Market Pulse"
-        aria-label="Open Market Pulse panel"
-      >
-        <ChevronLeft className="w-3.5 h-3.5 text-muted-foreground" />
-      </button>
-
       {/* Panel */}
       <AnimatePresence>
         {isOpen && (
           <motion.aside
-            className="fixed right-0 top-0 bottom-0 z-40 w-72 border-l border-border bg-sidebar flex flex-col shadow-2xl"
+            aria-label="Market Pulse"
+            className="fixed right-0 top-0 bottom-0 z-40 w-72 max-w-[85vw] border-l border-border bg-sidebar flex flex-col shadow-2xl"
             initial={{ x: 288 }}
             animate={{ x: 0 }}
             exit={{ x: 288 }}

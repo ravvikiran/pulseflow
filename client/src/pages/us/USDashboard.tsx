@@ -1,3 +1,4 @@
+import { useLiveInterval } from "@/hooks/usePreferences";
 import { MarketStatusPill } from "@/components/MarketStatus";
 import { useState, useMemo } from "react";
 import { trpc } from "@/lib/trpc";
@@ -105,13 +106,13 @@ export default function USDashboard() {
   const [tab, setTab] = useState<"gainers" | "losers">("gainers");
 
   const { data, isLoading, isError, refetch, isFetching } = trpc.us.dashboard.useQuery(undefined, {
-    refetchInterval: 60000,
+    refetchInterval: useLiveInterval(60000),
   });
   const { data: sectorHeatmap, isLoading: sectorLoading } = trpc.us.sectorHeatmap.useQuery(undefined, {
-    refetchInterval: 60000,
+    refetchInterval: useLiveInterval(60000),
   });
   const { data: indices, isLoading: indicesLoading } = trpc.us.indices.useQuery(undefined, {
-    refetchInterval: 60000,
+    refetchInterval: useLiveInterval(60000),
   });
   const indexSymbols = (indices ?? []).map((i: any) => i.symbol as string);
   const { data: sparklines } = trpc.assets.sparklines.useQuery(
@@ -258,7 +259,7 @@ export default function USDashboard() {
                 <RechartsTooltip content={<CustomTooltip />} />
                 <Bar dataKey="change" name="1D Change" radius={[3, 3, 0, 0]}>
                   {sectorChartData.map((entry, i) => (
-                    <Cell key={i} fill={entry.change >= 0 ? "var(--color-bull)" : "var(--color-bear)"} />
+                    <Cell key={i} fill={entry.change >= 0 ? "var(--color-bull)" : "var(--color-bear-fill)"} />
                   ))}
                 </Bar>
               </BarChart>

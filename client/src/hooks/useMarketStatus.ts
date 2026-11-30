@@ -1,3 +1,4 @@
+import { useLiveInterval } from "@/hooks/usePreferences";
 import { trpc } from "@/lib/trpc";
 
 export type MarketKey = "india" | "us" | "crypto";
@@ -19,7 +20,7 @@ export const SESSION_TEXT: Record<SessionState, string> = {
  */
 export function useMarketStatus() {
   const query = trpc.global.marketStatus.useQuery(undefined, {
-    refetchInterval: 60_000,
+    refetchInterval: useLiveInterval(60_000),
     staleTime: 30_000,
     retry: 1,
   });

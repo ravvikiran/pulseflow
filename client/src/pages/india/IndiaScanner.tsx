@@ -1,7 +1,8 @@
+import { useScannerInterval } from "@/hooks/usePreferences";
 import { trpc } from "@/lib/trpc";
 import { cn } from "@/lib/utils";
 import { useState, useMemo } from "react";
-import { Zap, RefreshCw, Filter, BarChart3, Copy, Check } from "lucide-react";
+import { Zap, RefreshCw, Filter, BarChart3, Copy, Check, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -177,6 +178,8 @@ export default function IndiaScanner() {
   const [timeframe, setTimeframe] = useState<Timeframe>("1D");
   const [sector, setSector] = useState<string | undefined>(undefined);
   const [minQualityScore, setMinQualityScore] = useState(30);
+  // On phones the filters start collapsed so results are reachable without a long scroll.
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const toggleType = (t: ScanType) => {
     setSelectedTypes(prev =>
@@ -199,7 +202,7 @@ export default function IndiaScanner() {
 
   const { data: results, isLoading, isError, refetch, isFetching } = trpc.india.scanner.useQuery(
     queryInput,
-    { refetchInterval: 120000 }
+    { refetchInterval: useScannerInterval() }
   );
 
   return (
@@ -228,9 +231,23 @@ export default function IndiaScanner() {
         <div className="flex items-center gap-2">
           <Filter className="w-4 h-4 text-primary" />
           <span className="text-sm font-semibold text-foreground">Scanner Filters</span>
-          <Badge variant="outline" className="text-3xs ml-auto">Improved Engine v2</Badge>
+          <button
+            type="button"
+            onClick={() => setFiltersOpen(o => !o)}
+            aria-expanded={filtersOpen}
+            aria-controls="scanner-filter-fields"
+            className="lg:hidden ml-auto inline-flex items-center gap-1 rounded px-2 py-1 text-xs text-muted-foreground hover:text-foreground focus-ring"
+          >
+            {filtersOpen ? "Hide" : "Edit"}
+            <ChevronDown className={cn("w-3.5 h-3.5 transition-transform", filtersOpen && "rotate-180")} aria-hidden="true" />
+          </button>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {!filtersOpen && (
+          <p className="lg:hidden text-2xs text-muted-foreground">
+            {selectedTypes.map(st => SCAN_TYPES.find(s => s.value === st)?.label).join(" + ")} · {timeframe} · {sector ?? "All sectors"} · quality {minQualityScore}+
+          </p>
+        )}
+        <div id="scanner-filter-fields" className={cn("grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4", filtersOpen ? "grid" : "hidden lg:grid")}>
           <div className="space-y-1.5 sm:col-span-2 lg:col-span-4">
             <Label className="text-2xs uppercase tracking-wider text-muted-foreground">
               Scan Strategy {isCombo && <span className="text-primary font-semibold normal-case">· Confluence ({selectedTypes.length} — must satisfy all)</span>}

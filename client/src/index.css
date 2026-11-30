@@ -3,8 +3,10 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* ─── PulseFlow Dark Institutional Theme ─── */
-@theme inline {
+/* ─── PulseFlow theme ───
+   Dark values are the defaults below. html.light overrides them further down.
+   "static" keeps every variable in the output so charts can use var(--color-*). */
+@theme static {
   --radius-sm: 0.25rem;
   --radius-md: 0.375rem;
   --radius-lg: 0.5rem;
@@ -12,11 +14,11 @@
   --radius: 0.375rem;
 
   /* Core palette — OKLCH */
-  --color-background:        oklch(0.10 0.010 250);
-  --color-foreground:        oklch(0.93 0.008 240);
-  --color-card:              oklch(0.13 0.012 250);
+  --color-background:        oklch(0.17 0.010 250);
+  --color-foreground:        oklch(0.95 0.006 240);
+  --color-card:              oklch(0.21 0.011 250);
   --color-card-foreground:   oklch(0.93 0.008 240);
-  --color-popover:           oklch(0.14 0.012 250);
+  --color-popover:           oklch(0.24 0.012 250);
   --color-popover-foreground:oklch(0.93 0.008 240);
 
   /* Brand — electric blue */
@@ -24,22 +26,22 @@
   --color-primary-foreground:oklch(0.14 0.020 250);  /* dark text on the bright accent: 5.1:1 (white was 3.7:1) */
 
   /* Secondary — muted slate */
-  --color-secondary:         oklch(0.18 0.012 250);
+  --color-secondary:         oklch(0.26 0.012 250);
   --color-secondary-foreground:oklch(0.80 0.010 240);
 
   /* Muted */
-  --color-muted:             oklch(0.16 0.010 250);
-  --color-muted-foreground:  oklch(0.66 0.010 240);   /* 5.8:1 on the lightest surface (was 3.7:1) */
+  --color-muted:             oklch(0.24 0.010 250);
+  --color-muted-foreground:  oklch(0.74 0.010 240);   /* 5.8:1 on the lightest surface (was 3.7:1) */
 
   /* Accent — teal highlight */
-  --color-accent:            oklch(0.22 0.018 250);
+  --color-accent:            oklch(0.29 0.016 250);
   --color-accent-foreground: oklch(0.93 0.008 240);
 
   /* Semantic */
   --color-destructive:       oklch(0.58 0.22 25);
   --color-destructive-foreground: oklch(0.98 0.005 25);
-  --color-border:            oklch(0.22 0.012 250);
-  --color-input:             oklch(0.18 0.012 250);
+  --color-border:            oklch(0.32 0.010 250);
+  --color-input:             oklch(0.26 0.012 250);
   --color-ring:              oklch(0.66 0.17 250);
 
   /* Chart colors */
@@ -51,8 +53,14 @@
 
   /* PulseFlow custom tokens */
   --color-bull:              oklch(0.72 0.18 155);   /* green */
+  --color-bear-fill:         oklch(0.62 0.20 25);    /* deeper red for solid bars and dots; text keeps the lighter --color-bear */
   --color-bear:              oklch(0.72 0.18 25);    /* red; 4.7:1 as text on its own tinted pill (was 2.9:1) */
-  --color-neutral:           oklch(0.65 0.12 80);    /* amber */
+  --color-neutral:           oklch(0.73 0.13 80);    /* amber */
+  --color-india:             oklch(0.74 0.15 45);    /* India market accent (text) */
+  --color-crypto:            oklch(0.74 0.15 290);   /* Crypto market accent (text) */
+  --color-heat-bull:         oklch(0.90 0.10 155);   /* text on green heatmap cells */
+  --color-heat-bear:         oklch(0.90 0.10 25);    /* text on red heatmap cells */
+  --color-heat-flat:         oklch(0.80 0.12 80);    /* text on flat heatmap cells */
 
   /* ── Semantic intent aliases ──
      One source of truth: intent names map onto the market palette.
@@ -60,7 +68,7 @@
      never hardcode oklch() literals inline. */
   --color-success:           var(--color-bull);      /* positive / up / confirm */
   --color-danger:            var(--color-bear);      /* negative / down / error */
-  --color-warning:           oklch(0.65 0.12 80);    /* caution (== neutral amber) */
+  --color-warning:           oklch(0.73 0.13 80);    /* caution (== neutral amber) */
   --color-info:              var(--color-primary);   /* informational */
 
   /* ── Type scale extension ──
@@ -70,24 +78,102 @@
   --text-3xs--line-height: 1rem;
   --text-2xs: 0.6875rem;   /* 11px — captions, badges, table headers (was 10px) */
   --text-2xs--line-height: 1rem;
-  --color-surface:           oklch(0.13 0.012 250);
-  --color-surface-2:         oklch(0.16 0.012 250);
-  --color-surface-3:         oklch(0.20 0.012 250);
+  --color-surface:           oklch(0.21 0.011 250);
+  --color-surface-2:         oklch(0.25 0.011 250);
+  --color-surface-3:         oklch(0.29 0.011 250);
   --color-glow:              oklch(0.60 0.20 250 / 0.15);
 
   /* Sidebar */
-  --color-sidebar:           oklch(0.11 0.010 250);
+  --color-sidebar:           oklch(0.19 0.008 250);
   --color-sidebar-foreground:oklch(0.80 0.008 240);
   --color-sidebar-primary:   oklch(0.66 0.17 250);
   --color-sidebar-primary-foreground: oklch(0.14 0.020 250);
-  --color-sidebar-accent:    oklch(0.18 0.012 250);
+  --color-sidebar-accent:    oklch(0.27 0.012 250);
   --color-sidebar-accent-foreground: oklch(0.93 0.008 240);
-  --color-sidebar-border:    oklch(0.18 0.010 250);
+  --color-sidebar-border:    oklch(0.28 0.008 250);
   --color-sidebar-ring:      oklch(0.60 0.20 250);
 
   /* Typography */
   --font-sans: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
+}
+
+
+/* ─── Light theme ───
+   Same token names, light values. Text colours were picked to clear 4.5:1 on white
+   and on the tinted surfaces (checked with axe). */
+html.light {
+  color-scheme: light;
+  --color-background:        oklch(0.975 0.004 250);
+  --color-foreground:        oklch(0.20 0.020 255);
+  --color-card:              oklch(1 0 0);
+  --color-card-foreground:   oklch(0.20 0.020 255);
+  --color-popover:           oklch(1 0 0);
+  --color-popover-foreground:oklch(0.20 0.020 255);
+  --color-primary:           oklch(0.50 0.19 258);
+  --color-primary-foreground:oklch(0.99 0 0);
+  --color-secondary:         oklch(0.94 0.006 250);
+  --color-secondary-foreground:oklch(0.30 0.020 255);
+  --color-muted:             oklch(0.955 0.005 250);
+  --color-muted-foreground:  oklch(0.45 0.020 255);
+  --color-accent:            oklch(0.93 0.010 250);
+  --color-accent-foreground: oklch(0.20 0.020 255);
+  --color-destructive:       oklch(0.55 0.22 25);
+  --color-destructive-foreground: oklch(0.99 0 0);
+  --color-border:            oklch(0.88 0.008 250);
+  --color-input:             oklch(0.90 0.008 250);
+  --color-ring:              oklch(0.50 0.19 258);
+  --color-bull:              oklch(0.48 0.14 155);
+  --color-bear-fill:         oklch(0.58 0.21 25);
+  --color-bear:              oklch(0.50 0.19 25);
+  --color-neutral:           oklch(0.50 0.12 75);
+  --color-warning:           oklch(0.50 0.12 75);
+  --color-india:             oklch(0.48 0.16 45);
+  --color-crypto:            oklch(0.46 0.20 290);
+  --color-heat-bull:         oklch(0.30 0.09 155);
+  --color-heat-bear:         oklch(0.34 0.15 25);
+  --color-heat-flat:         oklch(0.38 0.09 75);
+  --color-surface:           oklch(1 0 0);
+  --color-surface-2:         oklch(0.96 0.005 250);
+  --color-surface-3:         oklch(0.925 0.007 250);
+  --color-glow:              oklch(0.50 0.19 258 / 0.12);
+  --color-sidebar:           oklch(0.965 0.005 250);
+  --color-sidebar-foreground:oklch(0.30 0.020 255);
+  --color-sidebar-primary:   oklch(0.50 0.19 258);
+  --color-sidebar-primary-foreground: oklch(0.99 0 0);
+  --color-sidebar-accent:    oklch(0.92 0.008 250);
+  --color-sidebar-accent-foreground: oklch(0.20 0.020 255);
+  --color-sidebar-border:    oklch(0.90 0.008 250);
+  --color-sidebar-ring:      oklch(0.50 0.19 258);
+
+  /* Components written with Tailwind palette shades meant for dark backgrounds
+     (text-emerald-400 and similar) map to their dark counterparts here. */
+  --color-emerald-300: oklch(43.2% 0.095 166.913); --color-emerald-400: oklch(43.2% 0.095 166.913);
+  --color-green-300:   oklch(44.8% 0.119 151.328); --color-green-400:   oklch(44.8% 0.119 151.328);
+  --color-amber-300:   oklch(47.3% 0.137 46.201);    --color-amber-400:   oklch(47.3% 0.137 46.201);
+  --color-yellow-300:  oklch(47.6% 0.114 61.907);  --color-yellow-400:  oklch(47.6% 0.114 61.907);
+  --color-orange-300:  oklch(47% 0.157 37.304);  --color-orange-400:  oklch(47% 0.157 37.304);
+  --color-red-300:     oklch(50.5% 0.213 27.518);  --color-red-400:     oklch(50.5% 0.213 27.518);
+  --color-rose-300:    oklch(51.4% 0.222 16.935);  --color-rose-400:    oklch(51.4% 0.222 16.935);
+  --color-pink-300:    oklch(52.5% 0.223 3.958);   --color-pink-400:    oklch(52.5% 0.223 3.958);
+  --color-fuchsia-300: oklch(51.8% 0.253 323.949); --color-fuchsia-400: oklch(51.8% 0.253 323.949);
+  --color-purple-300:  oklch(49.6% 0.265 301.924); --color-purple-400:  oklch(49.6% 0.265 301.924);
+  --color-violet-300:  oklch(49.1% 0.27 292.581);  --color-violet-400:  oklch(49.1% 0.27 292.581);
+  --color-indigo-300:  oklch(45.7% 0.24 277.023);  --color-indigo-400:  oklch(45.7% 0.24 277.023);
+  --color-blue-300:    oklch(48.8% 0.243 264.376); --color-blue-400:    oklch(48.8% 0.243 264.376);
+  --color-sky-300:     oklch(44.3% 0.11 240.79);   --color-sky-400:     oklch(44.3% 0.11 240.79);
+  --color-cyan-300:    oklch(45% 0.085 224.283);   --color-cyan-400:    oklch(45% 0.085 224.283);
+  --color-teal-300:    oklch(43.7% 0.078 188.216); --color-teal-400:    oklch(43.7% 0.078 188.216);
+  --color-lime-300:    oklch(45.3% 0.124 130.933); --color-lime-400:    oklch(45.3% 0.124 130.933);
+  --color-slate-300:   oklch(37.2% 0.044 257.287); --color-slate-400:   oklch(44.6% 0.043 257.281);
+  --color-gray-300:    oklch(37.2% 0.044 257.287); --color-gray-400:    oklch(44.6% 0.043 257.281);
+}
+
+/* Performance mode (Settings > Data & Performance): no animation or transition at all. */
+html.perf *, html.perf *::before, html.perf *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
 }
 
 /* ─── Base layer ─── */
@@ -112,14 +198,14 @@
     height: 6px;
   }
   ::-webkit-scrollbar-track {
-    background: oklch(0.12 0.010 250);
+    background: var(--color-background);
   }
   ::-webkit-scrollbar-thumb {
-    background: oklch(0.28 0.012 250);
+    background: var(--color-border);
     border-radius: 3px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: oklch(0.35 0.015 250);
+    background: color-mix(in oklch, var(--color-border), var(--color-foreground) 30%);
   }
 
   /* Selection */
@@ -182,7 +268,7 @@
   .text-bear   { color: var(--color-bear); }
   .text-neutral-market { color: var(--color-neutral); }
   .bg-bull     { background-color: var(--color-bull); }
-  .bg-bear     { background-color: var(--color-bear); }
+  .bg-bear     { background-color: var(--color-bear-fill); }
 
   /* Semantic intent colors — prefer these over inline oklch() literals */
   .text-success { color: var(--color-success); }
@@ -209,7 +295,7 @@
 
   /* Gradient backgrounds */
   .bg-gradient-dark {
-    background: linear-gradient(135deg, oklch(0.13 0.015 250) 0%, oklch(0.10 0.010 250) 100%);
+    background: linear-gradient(135deg, var(--color-card) 0%, var(--color-background) 100%);
   }
   .bg-gradient-primary {
     background: linear-gradient(135deg, oklch(0.60 0.20 250) 0%, oklch(0.55 0.22 270) 100%);
@@ -271,9 +357,9 @@
 .skeleton {
   background: linear-gradient(
     90deg,
-    oklch(0.16 0.010 250) 25%,
-    oklch(0.20 0.012 250) 50%,
-    oklch(0.16 0.010 250) 75%
+    var(--color-surface-2) 25%,
+    var(--color-surface-3) 50%,
+    var(--color-surface-2) 75%
   );
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite;
@@ -287,21 +373,22 @@
 /* Recharts dark theme overrides */
 .recharts-cartesian-grid-horizontal line,
 .recharts-cartesian-grid-vertical line {
-  stroke: oklch(0.22 0.010 250);
+  stroke: var(--color-border);
+  stroke-opacity: 0.6;
 }
-.recharts-text { fill: oklch(0.55 0.010 240); font-size: 11px; }
+.recharts-text { fill: var(--color-muted-foreground); font-size: 11px; }
 .recharts-tooltip-wrapper .recharts-default-tooltip {
-  background: oklch(0.16 0.012 250) !important;
-  border: 1px solid oklch(0.25 0.012 250) !important;
+  background: var(--color-popover) !important;
+  border: 1px solid var(--color-border) !important;
   border-radius: 6px !important;
 }
 
 /* Table striping */
 .pf-table tr:nth-child(even) td {
-  background: oklch(0.12 0.010 250 / 0.5);
+  background: color-mix(in oklch, var(--color-muted) 50%, transparent);
 }
 .pf-table tr:hover td {
-  background: oklch(0.18 0.012 250 / 0.8);
+  background: color-mix(in oklch, var(--color-accent) 80%, transparent);
 }
 
 
@@ -364,7 +451,7 @@
 
   /* Glass effect */
   .glass {
-    background: oklch(0.13 0.012 250 / 0.7);
+    background: color-mix(in oklch, var(--color-card) 70%, transparent);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
   }
@@ -380,7 +467,7 @@
 
   /* Frosted glass navbar */
   .frosted-header {
-    background: oklch(0.13 0.012 250 / 0.8);
+    background: color-mix(in oklch, var(--color-card) 80%, transparent);
     backdrop-filter: blur(16px) saturate(180%);
     -webkit-backdrop-filter: blur(16px) saturate(180%);
   }

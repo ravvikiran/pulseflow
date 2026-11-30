@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
@@ -10,6 +10,7 @@ import PulseFlowLayout from "./components/PulseFlowLayout";
 import { PageTransition } from "./components/PageTransition";
 import { KeyboardShortcuts } from "./components/KeyboardShortcuts";
 import { OfflineBanner } from "./components/OfflineBanner";
+import { usePreferenceValues } from "./hooks/usePreferences";
 
 // Deferred, non-critical chrome — kept off the initial render path.
 // CommandPalette only appears on Ctrl/Cmd+K; the achievement overlay is
@@ -83,8 +84,21 @@ function PageSkeleton() {
 }
 
 // ─── Router with Transitions ──────────────────────────────────────────────────
+const LANDING_PATHS = { home: "/", india: "/india", crypto: "/crypto", us: "/us" } as const;
+
 function Router() {
-  const [location] = useLocation();
+  const [location, navigate] = useLocation();
+  const { defaultLandingPage } = usePreferenceValues();
+
+  // Open the chosen landing page once per browser session, only when arriving at "/".
+  useEffect(() => {
+    if (sessionStorage.getItem("pf_landed")) return;
+    sessionStorage.setItem("pf_landed", "1");
+    const target = LANDING_PATHS[defaultLandingPage];
+    if (location === "/" && target !== "/") navigate(target, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
 
   return (
     <PulseFlowLayout>
@@ -141,11 +155,12 @@ function Router() {
 // No splash screen: the app renders immediately. (The old 2.2s splash blocked every
 // load and pushed Largest Contentful Paint to about 3.3s.)
 function App() {
+  const { performanceMode } = usePreferenceValues();
   return (
     <ErrorBoundary>
-      <ThemeProvider defaultTheme="dark">
+      <ThemeProvider>
         {/* "user" makes every framer-motion animation honour prefers-reduced-motion */}
-        <MotionConfig reducedMotion="user">
+        <MotionConfig reducedMotion={performanceMode ? "always" : "user"}>
           <TooltipProvider>
             <Toaster />
             <OfflineBanner />

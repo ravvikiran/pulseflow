@@ -1,3 +1,5 @@
+import { QueryErrorState } from "@/components/shared/StateView";
+import { useHeatmapInterval } from "@/hooks/usePreferences";
 import { trpc } from "@/lib/trpc";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
@@ -74,12 +76,12 @@ export default function IndiaSectors() {
   const [timeframe, setTimeframe] = useState<Timeframe>("1d");
   const [selectedSector, setSelectedSector] = useState<string | null>(null);
 
-  const { data: sectors, isLoading, refetch, isFetching } = trpc.india.sectorRotation.useQuery(
+  const { data: sectors, isLoading, isError, refetch, isFetching } = trpc.india.sectorRotation.useQuery(
     { timeframe },
-    { refetchInterval: 60000 }
+    { refetchInterval: useHeatmapInterval() }
   );
 
-  const { data: heatmap } = trpc.india.sectorHeatmap.useQuery(undefined, { refetchInterval: 60000 });
+  const { data: heatmap } = trpc.india.sectorHeatmap.useQuery(undefined, { refetchInterval: useHeatmapInterval() });
 
   const { data: sectorDetail } = trpc.india.sectorDetail.useQuery(
     { sector: selectedSector ?? "", days: 30 },
@@ -143,7 +145,9 @@ export default function IndiaSectors() {
           <span className="text-sm font-semibold text-foreground">NSE Sector Heatmap</span>
           <Badge variant="outline" className="text-3xs ml-auto">Click to select</Badge>
         </div>
-        {isLoading ? (
+        {isError && !sectors ? (
+          <div className="pf-card"><QueryErrorState size="sm" title="Couldn't load sector data" onRetry={() => refetch()} isRetrying={isFetching} /></div>
+        ) : isLoading ? (
           <div className="grid grid-cols-6 gap-1.5">{[...Array(12)].map((_, i) => <Skeleton key={i} className="h-16 rounded" />)}</div>
         ) : (
           <SectorHeatmap
@@ -190,7 +194,7 @@ export default function IndiaSectors() {
         {/* Sector Rankings List */}
         <div className="pf-card overflow-hidden">
           <div className="px-4 py-3 border-b border-border flex items-center gap-2">
-            <Flag className="w-4 h-4 text-[oklch(0.74_0.15_45)]" />
+            <Flag className="w-4 h-4 text-india" />
             <span className="text-sm font-semibold text-foreground">Sector Rankings</span>
             <Badge variant="outline" className="text-3xs ml-auto">NSE Only</Badge>
           </div>
@@ -223,7 +227,7 @@ export default function IndiaSectors() {
                 />
                 <Bar dataKey="inflow" radius={[0, 3, 3, 0]}>
                   {inflowData.map((entry, index) => (
-                    <Cell key={index} fill={entry.inflow >= 0 ? "var(--color-bull)" : "var(--color-bear)"} />
+                    <Cell key={index} fill={entry.inflow >= 0 ? "var(--color-bull)" : "var(--color-bear-fill)"} />
                   ))}
                 </Bar>
               </BarChart>
